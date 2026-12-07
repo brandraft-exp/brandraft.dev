@@ -1,0 +1,298 @@
+<!doctype html><html lang="en" data-view="today"><head><meta charset="utf-8">
+<meta name="viewport" content="width=402, initial-scale=1"><title>baker screen</title><style>
+@font-face { font-family: Instrument; src: url(fonts/InstrumentSerif-Regular.woff2) format("woff2"); }
+@font-face { font-family: InterF; src: url(fonts/Inter-Variable.woff2) format("woff2"); font-weight: 100 900; }
+:root { --paper: #F5F5F4; --ink: #111113; --ink2: #646469; --ink3: #525256; --card: #FFFFFF; --rule: #ECECEC;
+  --p: #C4492D; --c: #C99020; --f: #3A5F46; --ink3s: #525256; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 402px; height: 874px; overflow: hidden; background: var(--paper); }
+body { -webkit-font-smoothing: antialiased; color: var(--ink); -webkit-text-size-adjust: 100%;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", InterF, sans-serif; font-feature-settings: "kern"; }
+#screen { position: relative; width: 402px; height: 874px; overflow: hidden; background: var(--paper); }
+.view { position: absolute; inset: 0; transition: opacity .35s ease; }
+:root:not([data-view="today"]) #today, :root:not([data-view="barcode"]) #barcode, :root:not([data-view="workout"]) #workout, :root:not([data-view="scan"]) #scan { opacity: 0; pointer-events: none; }
+.t { position: absolute; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.m { position: absolute; display: block; background-color: currentColor; -webkit-mask: var(--mk) 0 0 / 100% 100% no-repeat; mask: var(--mk) 0 0 / 100% 100% no-repeat; }
+.circ { border-radius: 50%; }
+.glass { position: absolute; border-radius: 999px; background: linear-gradient(#FAFAF9, #F1F1F0);
+  box-shadow: 0 0 0 .667px rgba(0,0,0,.2), inset 0 0 0 1px rgba(255,255,255,.75), 0 3px 8px rgba(0,0,0,.035); }
+.pillg { background: linear-gradient(#EFEFEC, #E6E6E3); box-shadow: 0 0 0 .5px rgba(0,0,0,.2), inset 0 1px 1px rgba(255,255,255,.7), 0 3px 8px rgba(0,0,0,.04); }
+.soft { position: absolute; border-radius: 999px; background: #ECECEA; box-shadow: inset 0 0 0 .5px #E1E1E0; }
+.card { position: absolute; background: var(--card); border-radius: 20px; box-shadow: 0 0 0 .333px rgba(0,0,0,.07), 0 1px 2px rgba(0,0,0,.03); overflow: hidden; }
+.rule { position: absolute; background: var(--rule); display: block; }
+.card .t, .card .m { position: absolute; }
+.thumb { position: absolute; left: 32px; width: 36px; height: 36px; border-radius: 6px; display: block; }
+.meal { position: absolute; left: -16px; top: 0; width: 402px; height: 100%; transition: opacity .56s ease-out, transform .56s cubic-bezier(.2,.8,.2,1); }
+.meal .t, .meal .m, .meal .thumb { margin-left: 0; }
+.sep { position: absolute; left: 32px; width: 338px; height: .667px; background: var(--rule); display: block; }
+#mealcard { transition: height .56s cubic-bezier(0,0,.58,1); }
+.big { position: absolute; left: 32px; top: 170.27px; display: flex; align-items: baseline; gap: 7.5px; line-height: 1; }
+.big b { font: 400 60px/1 Instrument; color: var(--ink); letter-spacing: 0; }
+.big span { font-size: 13px; color: var(--ink3); }
+.bar { position: absolute; background: #ECECEA; overflow: hidden; }
+.bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 54.77%; background: #323233; display: block; transition: width .56s cubic-bezier(0,0,.58,1); }
+.sq { position: absolute; background: var(--card); }
+.sq i { position: absolute; display: block; transition: all .56s cubic-bezier(0,0,.58,1); }
+.sq .p { background: var(--p); } .sq .c { background: var(--c); } .sq .f { background: var(--f); }
+.clock { position: absolute; left: 54px; top: 24px; width: 38px; height: 17px; color: #000; --mk: url(img/clock.png); }
+.sr { position: absolute; left: 284px; top: 24.667px; width: 86.333px; height: 15.667px; color: #000; --mk: url(img/status-right.png); }
+.island { position: absolute; left: 138.5px; top: 14px; width: 125px; height: 36.5px; border-radius: 18.25px; background: #000; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+
+#sheet { position: absolute; left: 8px; top: 265.5px; width: 402px; height: 625.5px; transform: scale(.9602); transform-origin: 0 0;
+  background: var(--paper); border-radius: 38.5px 38.5px 55px 55px; overflow: hidden; }
+#sheet > * { position: absolute; }
+.grab { left: 171.1px; top: 6.07px; width: 59.7px; height: 3.8px; border-radius: 2px; background: #BBBBBB; display: block; }
+.serif { font: 400 34px/1 Instrument; color: var(--ink); white-space: nowrap; }
+.readout { left: 0; width: 402px; display: flex; justify-content: center; align-items: baseline; gap: 8px; line-height: 1; }
+.readout b { font: 400 34px/1 Instrument; color: var(--ink); }
+.readout span { font: 400 26px/1 Instrument; color: var(--ink3s); }
+.line { left: 0; width: 402px; display: flex; justify-content: center; align-items: baseline; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+#bserv b { font-weight: 600; color: var(--ink); } #bserv .dot { color: var(--ink2); padding: 0 8px; } #bserv .u { color: var(--ink3s); }
+#bmac { gap: 20px; } #bmac span { display: inline-flex; align-items: baseline; gap: 4px; } #bmac b { font-weight: 600; } #bmac i { font-style: normal; font-size: 13.5px; }
+#ruler { touch-action: pan-y; cursor: ew-resize; }
+#rc { position: absolute; left: 0; top: 0; width: 370px; height: 70px; }
+.needle { position: absolute; left: 184.25px; top: 0; width: 1.5px; height: 46px; background: var(--ink); display: block; }
+#chips { display: flex; gap: 8px; }
+.chip { height: 44px; padding: 0 14px; border-radius: 22px; background: #ECECEA; color: var(--ink); font-size: 15px; font-weight: 500;
+  display: flex; align-items: center; white-space: nowrap; cursor: pointer; transition: background-color .22s, color .22s; -webkit-tap-highlight-color: transparent; }
+.chip.on { background: #111113; color: #fff; }
+.cardfade { background: linear-gradient(rgba(245,245,244,0), var(--paper)); }
+:root[data-view="barcode"] .clock, :root[data-view="barcode"] .sr { opacity: 0; }
+:root[data-view="barcode"] #screen { background: #000; }
+
+#workout { background: #000; --w1: #F5F5F7; --w2: #A1A1A6; --w3: #86868B; }
+:root[data-view="workout"] #screen { background: #000; }
+:root[data-view="workout"] .clock, :root[data-view="workout"] .sr { color: #fff; }
+.dglass { position: absolute; border-radius: 999px; background: #1F1F1F; box-shadow: inset 0 .5px 0 rgba(255,255,255,.14), inset 0 0 0 .5px rgba(255,255,255,.06); }
+.tline { position: absolute; left: 0; width: 402px; top: 88.36px; display: flex; justify-content: center; align-items: center; gap: 4px;
+  font-size: 13px; line-height: 1; color: var(--w2); font-variant-numeric: tabular-nums; }
+.tline i { top: .3px; }
+.wcard { position: absolute; left: 16px; width: 370px; background: #111112; border-radius: 16px; box-shadow: inset 0 0 0 .333px #262628; overflow: hidden; }
+.wl { position: absolute; left: 16px; width: 370px; background: #29292A; display: block; z-index: 1; }
+#workout u { text-decoration: underline; text-decoration-thickness: .667px; text-underline-offset: 2.4px; }
+.wrow { position: absolute; left: 0; width: 402px; }
+.wrow::before { content: ""; position: absolute; left: 16.5px; right: 16.5px; top: 0; bottom: 0; background: #111112; transition: background-color .3s ease; }
+.wrow.done::before { background: #1C1C1E; }
+.wrow .box { position: absolute; top: -4.67px; height: 33.667px; border-radius: 9px; background: #000; box-shadow: inset 0 0 0 .667px #1E1E1E; display: block; transition: opacity .25s ease; }
+.wrow .b1 { left: 204px; width: 66px; } .wrow .b2 { left: 276px; width: 56px; }
+.wrow .box { top: 11.33px; }
+.wrow.done .box { opacity: 0; }
+.wrow .circ0, .wrow .circ1 { position: absolute; left: 346px; top: 10px; width: 28px; height: 28px; border-radius: 50%; display: block; }
+.wrow .circ0 { box-shadow: inset 0 0 0 1.5px var(--w3); }
+.wrow .circ1 { background: var(--w1); transform: scale(.4); opacity: 0; transition: transform .32s cubic-bezier(.2,.9,.25,1.1), opacity .18s ease; }
+.wrow .chk { opacity: 0; transition: opacity .2s ease .08s; }
+.wrow.done .circ1 { transform: none; opacity: 1; } .wrow.done .chk { opacity: 1; } .wrow.done .circ0 { opacity: 0; }
+#r13 { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.chip:focus-visible, #r13:focus-visible { outline: 2px solid #3A5F46; outline-offset: -2px; }
+
+#scan { background: #000; }
+.slice { position: absolute; left: 0; width: 402px; background: url(img/scan-dark.jpg) no-repeat; background-size: 402px 874px;
+  transition: opacity .56s cubic-bezier(0,0,.58,1), transform .56s cubic-bezier(.2,.8,.2,1); }
+#scan.wait .slice:not(.s0) { opacity: 0; transform: translateY(12px); transition: none; }
+:root[data-view="scan"] .clock, :root[data-view="scan"] .sr { opacity: 0; }
+</style></head>
+<body><div id="screen">
+<div class="view" id="today">
+  <div class="glass circ" style="left:16px;top:62px;width:44px;height:44px"></div><i class="m " style="left:26px;top:73.333px;width:23.333px;height:21.667px;color:var(--ink);--mk:url(img/t-cal.png)"></i>
+  <span class="t " style="left:101.000px;width:200px;text-align:center;top:75.619px;font-size:17px;font-weight:600;color:#000;">Sun, 29 Nov</span>
+  <div class="glass circ" style="left:342px;top:62px;width:44px;height:44px"></div><i class="m " style="left:353.667px;top:73.667px;width:20.666px;height:21.666px;color:var(--ink);--mk:url(img/t-person.png)"></i>
+
+  <div class="card" style="left:16px;top:128.167px;width:370px;height:230px"></div>
+  <span class="t " style="left:32.000px;top:145.357px;font-size:13px;font-weight:400;color:var(--ink2);">Logged today</span>
+  <div class="big" id="big"><b id="kcal">1,172</b><span>kcal</span></div>
+  <div class="sq" id="sq" style="left:302px;top:166.333px;width:68px;height:68px"><i class="p"></i><i class="c"></i><i class="f"></i></div>
+  <span class="t " style="left:32.000px;top:242.227px;font-size:13px;font-weight:400;color:var(--ink2);">of 2,140 reference</span>
+  <div class="bar" style="left:32px;top:269.333px;width:338px;height:3px"><i id="barfill"></i></div>
+  <i class="rule" style="left:32px;top:288.333px;width:338px;height:.333px;background:#D0D0D0"></i>
+  <span class="t " style="left:32.100px;top:306.419px;font-size:17px;font-weight:600;color:var(--ink);"><span id="mp">75</span> g</span><span class="t " style="left:32.100px;top:328.227px;font-size:13px;font-weight:400;color:var(--ink2);">Protein</span>
+  <span class="t " style="left:150.500px;top:306.419px;font-size:17px;font-weight:600;color:var(--ink);"><span id="mc">141</span> g</span><span class="t " style="left:150.400px;top:328.227px;font-size:13px;font-weight:400;color:var(--ink2);">Carbs</span>
+  <span class="t " style="left:268.600px;top:306.419px;font-size:17px;font-weight:600;color:var(--ink);"><span id="mf">31</span> g</span><span class="t " style="left:268.300px;top:328.227px;font-size:13px;font-weight:400;color:var(--ink2);">Fat</span>
+  <i class="rule" style="left:141.667px;top:304.667px;width:.667px;height:38px"></i><i class="rule" style="left:260px;top:304.667px;width:.333px;height:38px"></i>
+
+  <span class="t " style="left:20.300px;top:388.178px;font-size:12px;font-weight:600;color:var(--ink2);letter-spacing:.42px">MEALS</span>
+  <div class="glass pillg" style="left:266px;top:377.333px;width:116.333px;height:34.667px"></div>
+  <i class="m " style="left:281.333px;top:387px;width:12.334px;height:15.333px;color:var(--ink);--mk:url(img/t-doc.png)"></i><span class="t " style="left:301.200px;top:387.053px;font-size:15px;font-weight:600;color:var(--ink);">Nutrients</span>
+
+  <div class="card" id="mealcard" style="left:16px;top:430.833px;width:370px;height:173.333px">
+    <div class="meal" data-i="0"><img class="thumb" src="img/th-oats.png" alt="" style="top:11.167px"><span class="t " style="left:74.100px;top:11.086px;font-size:17px;font-weight:400;color:var(--ink);">Oats, berries</span><span class="t " style="left:74.000px;top:33.864px;font-size:13px;font-weight:400;color:var(--ink3);">7:40 · 350 g</span><span class="t " style="right:47.530px;text-align:right;top:20.586px;font-size:17px;font-weight:600;color:var(--ink);">412</span><i class="m " style="left:362.333px;top:23.166999999999973px;width:7.667px;height:12.333px;color:var(--ink2);--mk:url(img/t-chev.png)"></i><i class="sep" style="top:54.834px"></i></div><div class="meal" data-i="1"><img class="thumb" src="img/th-chicken.png" alt="" style="top:69.167px"><span class="t " style="left:74.100px;top:69.086px;font-size:17px;font-weight:400;color:var(--ink);">Chicken, rice</span><span class="t " style="left:74.000px;top:91.864px;font-size:13px;font-weight:400;color:var(--ink3);">13:05 · 430 g</span><span class="t " style="right:47.530px;text-align:right;top:78.586px;font-size:17px;font-weight:600;color:var(--ink);">642</span><i class="m " style="left:362.333px;top:81.16699999999997px;width:7.667px;height:12.333px;color:var(--ink2);--mk:url(img/t-chev.png)"></i><i class="sep" style="top:112.834px"></i></div><div class="meal" data-i="2"><span class="t " style="left:74.100px;top:127.086px;font-size:17px;font-weight:400;color:var(--ink);">Flat white</span><span class="t " style="left:74.000px;top:149.864px;font-size:13px;font-weight:400;color:var(--ink3);">16:20 · 200 g</span><span class="t " style="right:47.530px;text-align:right;top:136.586px;font-size:17px;font-weight:600;color:var(--ink);">118</span><i class="m " style="left:362.333px;top:139.16699999999997px;width:7.667px;height:12.333px;color:var(--ink2);--mk:url(img/t-chev.png)"></i></div>
+  </div>
+
+  <i class="rule" style="left:16px;top:773px;width:370px;height:1px;background:#E3E3E2"></i>
+  <div class="soft" style="left:16px;top:787px;width:106.333px;height:44px"></div>
+  <span class="t " style="left:30.400px;top:800.749px;font-size:17px;font-weight:500;color:var(--ink);">Training</span><i class="m " style="left:100.333px;top:802.667px;width:8.000px;height:13.000px;color:var(--ink);--mk:url(img/t-chevb.png)"></i>
+  <div class="soft circ" style="left:274px;top:784px;width:50px;height:50px;box-shadow:inset 0 0 0 .667px #DBDBD9"></div><i class="m " style="left:285.333px;top:798.667px;width:27.334px;height:21.333px;color:var(--ink);--mk:url(img/t-cam.png)"></i>
+  <div class="circ" style="position:absolute;left:336px;top:784px;width:50px;height:50px;background:#111113"></div><i class="m " style="left:351.667px;top:800px;width:18.666px;height:18.667px;color:#fff;--mk:url(img/t-plus.png)"></i>
+</div>
+<div class="view" id="barcode">
+  <img src="img/b-top.png" alt="" style="position:absolute;left:0;top:0;width:402px;height:266.667px">
+  <div id="sheet">
+    <div class="soft circ" style="left:16px;top:8px;width:50px;height:50px;box-shadow:inset 0 0 0 .667px #DBDBD9"></div><i class="m " style="left:31.94px;top:24.13px;width:18.050px;height:18.050px;color:var(--ink);--mk:url(img/b-x.png)"></i>
+    <div class="soft circ" style="left:336px;top:8px;width:50px;height:50px;box-shadow:inset 0 0 0 .667px #DBDBD9"></div><i class="m " style="left:349.93px;top:22.05px;width:21.870px;height:21.870px;color:var(--ink);--mk:url(img/b-vf.png)"></i>
+    <div class="card" style="left:16px;top:74.47px;width:370px;height:449px"></div>
+    <div class="sq" id="bsq" style="left:165px;top:90.08px;width:72px;height:72px"><i class="p"></i><i class="c"></i><i class="f"></i></div>
+    <div class="serif" style="left:0;width:402px;text-align:center;top:175.230px;font-size:34px">Peanut butter, crunchy</div>
+    <span class="t " style="left:51.000px;width:300px;text-align:center;top:223.551px;font-size:13.5px;font-weight:400;color:var(--ink3);">Sample Pantry</span>
+    <div class="readout" style="top:267.920px"><b id="bg">32</b><span>g</span></div>
+    <div class="line" id="bserv" style="top:316.171px;font-size:16px"></div>
+    <div class="line" id="bmac" style="top:347.823px;font-size:15px"></div>
+    <div id="ruler" style="left:16px;top:384.47px;width:370px;height:70px"><canvas id="rc"></canvas><i class="needle"></i></div>
+    <div id="chips" style="left:32px;top:468.48px"></div>
+    <div class="cardfade" style="left:16px;top:506px;width:370px;height:18px"></div>
+    <div style="position:absolute;left:16px;top:531.31px;width:370px;height:50px;border-radius:25px;background:#111113"></div>
+    <span class="t " style="left:101.000px;width:200px;text-align:center;top:547.719px;font-size:17px;font-weight:600;color:#fff;">Add</span>
+    <i class="grab"></i>
+  </div>
+</div>
+<div class="view" id="workout">
+  <div class="dglass circ" style="left:16px;top:62px;width:44px;height:44px"></div><i class="m " style="left:30.667px;top:74.333px;width:12.000px;height:19.667px;color:var(--w1);--mk:url(img/w-back.png)"></i>
+  <span class="t " style="left:101.000px;width:200px;text-align:center;top:66.919px;font-size:17px;font-weight:600;color:var(--w1);">Upper A</span>
+  <div class="tline"><span id="wtime">38:17</span><i class="m" style="position:relative;display:inline-block;width:12px;height:12px;color:var(--w2);--mk:url(img/w-pencil.png)"></i></div>
+  <div class="dglass" style="left:299px;top:62px;width:87px;height:44px"></div><span class="t " style="left:299.100px;width:87px;text-align:center;top:75.749px;font-size:17px;font-weight:600;color:var(--w1);">Finish</span>
+  <span class="t " style="left:20.400px;top:130.875px;font-size:14px;font-weight:400;color:var(--w2);"><span id="wsets">9</span> of 16 sets · <span id="wkg">4,026</span> kg</span>
+  <div style="position:absolute;left:285.667px;top:122px;width:102px;height:32px;border-radius:16px;box-shadow:inset 0 0 0 1px #2E2E2E"></div>
+  <i class="m " style="left:298.333px;top:133.667px;width:15.000px;height:8.666px;color:var(--w1);--mk:url(img/w-lines.png)"></i><span class="t " style="left:320.300px;top:130.223px;font-size:15px;font-weight:600;color:var(--w1);">Reorder</span>
+  <i class="wl" style="left:0;width:402px;top:159.667px;height:.333px;background:#1A1A1A"></i>
+  <div class="wcard" style="top:173.667px;height:327.333px"></div><span class="t " style="left:28.200px;top:183.749px;font-size:17px;font-weight:600;color:var(--w1);font-variant-numeric:normal">Barbell bench press</span><i class="m " style="left:353.333px;top:191.667px;width:17.334px;height:5.000px;color:var(--w1);--mk:url(img/w-dots.png)"></i><span class="t " style="left:28.100px;top:212.697px;font-size:13px;font-weight:400;color:var(--w3);">Barbell · <u>Rest 2:30</u></span><i class="wl" style="top:240.333px;height:.667px"></i><span class="t " style="left:30.000px;top:246.378px;font-size:12px;font-weight:600;color:var(--w3);">Set</span><span class="t " style="left:64.000px;top:246.378px;font-size:12px;font-weight:600;color:var(--w3);">Prior</span><span class="t " style="left:207.000px;width:60px;text-align:center;top:246.378px;font-size:12px;font-weight:600;color:var(--w3);">kg</span><span class="t " style="left:274.000px;width:60px;text-align:center;top:246.378px;font-size:12px;font-weight:600;color:var(--w3);">Reps</span><i class="m " style="left:354.667px;top:247.333px;width:10.666px;height:10.334px;color:var(--w3);--mk:url(img/w-hchk.png)"></i><div class="wrow done" id="r00" style="top:264.667px;height:48.000px"><span class="t " style="left:25.170px;width:30px;text-align:center;top:16.393px;font-size:15px;font-weight:600;color:var(--w2);">1</span><span class="t " style="left:64.200px;top:17.357px;font-size:13px;font-weight:400;color:var(--w3);">60 × 8</span><i class="box b1"></i><i class="box b2"></i><span class="t " style="left:201.670px;width:70px;text-align:center;top:15.971px;font-size:16px;font-weight:600;color:var(--w1);">62.5</span><span class="t " style="left:279.000px;width:50px;text-align:center;top:15.971px;font-size:16px;font-weight:600;color:var(--w1);">8</span><i class="circ0"></i><i class="circ1"></i><i class="m chk" style="left:353.333px;top:14.667px;width:19.334px;height:19.333px;color:#000;--mk:url(img/w-chk.png)"></i></div><i class="wl" style="top:312.667px;height:0.667px"></i><div class="wrow done" id="r01" style="top:313.000px;height:48.333px"><span class="t " style="left:25.170px;width:30px;text-align:center;top:16.393px;font-size:15px;font-weight:600;color:var(--w2);">2</span><span class="t " style="left:64.200px;top:17.357px;font-size:13px;font-weight:400;color:var(--w3);">60 × 8</span><i class="box b1"></i><i class="box b2"></i><span class="t " style="left:201.670px;width:70px;text-align:center;top:15.971px;font-size:16px;font-weight:600;color:var(--w1);">62.5</span><span class="t " style="left:279.000px;width:50px;text-align:center;top:15.971px;font-size:16px;font-weight:600;color:var(--w1);">8</span><i class="circ0"></i><i class="circ1"></i><i class="m chk" style="left:353.333px;top:14.667px;width:19.334px;height:19.333px;color:#000;--mk:url(img/w-chk.png)"></i></div><i class="wl" style="top:361.333px;height:0.667px"></i><div class="wrow done" id="r02" style="top:361.667px;height:48.000px"><span class="t " style="left:25.170px;width:30px;text-align:center;top:16.393px;font-size:15px;font-weight:600;color:var(--w2);">3</span><span class="t " style="left:64.200px;top:17.357px;font-size:13px;font-weight:400;color:var(--w3);">60 × 8</span><i class="box b1"></i><i class="box b2"></i><span class="t " style="left:201.670px;width:70px;text-align:center;top:15.971px;font-size:16px;font-weight:600;color:var(--w1);">62.5</span><span class="t " style="left:279.000px;width:50px;text-align:center;top:15.971px;font-size:16px;font-weight:600;color:var(--w1);">8</span><i class="circ0"></i><i class="circ1"></i><i class="m chk" style="left:353.333px;top:14.667px;width:19.334px;height:19.333px;color:#000;--mk:url(img/w-chk.png)"></i></div><i class="wl" style="top:409.667px;height:0.667px"></i><div class="wrow done" id="r03" style="top:410.333px;height:48.000px"><span class="t " style="left:25.170px;width:30px;text-align:center;top:16.393px;font-size:15px;font-weight:600;color:var(--w2);">4</span><span class="t " style="left:64.200px;top:17.357px;font-size:13px;font-weight:400;color:var(--w3);">60 × 8</span><i class="box b1"></i><i class="box b2"></i><span class="t " style="left:201.670px;width:70px;text-align:center;top:15.971px;font-size:16px;font-weight:600;color:var(--w1);">62.5</span><span class="t " style="left:279.000px;width:50px;text-align:center;top:15.971px;font-size:16px;font-weight:600;color:var(--w1);">7</span><i class="circ0"></i><i class="circ1"></i><i class="m chk" style="left:353.333px;top:14.667px;width:19.334px;height:19.333px;color:#000;--mk:url(img/w-chk.png)"></i></div><i class="wl" style="top:458.333px;height:0.667px"></i><i class="m " style="left:28.667px;top:474.333px;width:13.000px;height:13.000px;color:var(--w2);--mk:url(img/w-plus.png)"></i><span class="t " style="left:50.200px;top:473.690px;font-size:13px;font-weight:400;color:var(--w2);">Add set</span><span class="t " style="right:28.700px;text-align:right;top:473.690px;font-size:13px;font-weight:400;color:var(--w3);"><span id="frac0">4/4</span></span><div class="wcard" style="top:516.334px;height:327.333px"></div><span class="t " style="left:28.200px;top:526.416px;font-size:17px;font-weight:600;color:var(--w1);font-variant-numeric:normal">Barbell bent-over row</span><i class="m " style="left:353.333px;top:534.334px;width:17.334px;height:5.000px;color:var(--w1);--mk:url(img/w-dots.png)"></i><span class="t " style="left:28.100px;top:555.364px;font-size:13px;font-weight:400;color:var(--w3);">Barbell · <u>Rest 2:00</u></span><i class="wl" style="top:583.000px;height:.667px"></i><span class="t " style="left:30.000px;top:589.045px;font-size:12px;font-weight:600;color:var(--w3);">Set</span><span class="t " style="left:64.000px;top:589.045px;font-size:12px;font-weight:600;color:var(--w3);">Prior</span><span class="t " style="left:207.000px;width:60px;text-align:center;top:589.045px;font-size:12px;font-weight:600;color:var(--w3);">kg</span><span class="t " style="left:274.000px;width:60px;text-align:center;top:589.045px;font-size:12px;font-weight:600;color:var(--w3);">Reps</span><i class="m " style="left:354.667px;top:590.0px;width:10.666px;height:10.334px;color:var(--w3);--mk:url(img/w-hchk.png)"></i><div class="wrow done" id="r10" style="top:607.334px;height:48.000px"><span class="t " style="left:25.170px;width:30px;text-align:center;top:16.393px;font-size:15px;font-weight:600;color:var(--w2);">1</span><span class="t " style="left:64.200px;top:17.357px;font-size:13px;font-weight:400;color:var(--w3);">70 × 8</span><i class="box b1"></i><i class="box b2"></i><span class="t " style="left:201.670px;width:70px;text-align:center;top:15.971px;font-size:16px;font-weight:600;color:var(--w1);">70</span><span class="t " style="left:279.000px;width:50px;text-align:center;top:15.971px;font-size:16px;font-weight:600;color:var(--w1);">8</span><i class="circ0"></i><i class="circ1"></i><i class="m chk" style="left:353.333px;top:14.667px;width:19.334px;height:19.333px;color:#000;--mk:url(img/w-chk.png)"></i></div><i class="wl" style="top:655.334px;height:0.667px"></i><div class="wrow done" id="r11" style="top:655.667px;height:48.333px"><span class="t " style="left:25.170px;width:30px;text-align:center;top:16.393px;font-size:15px;font-weight:600;color:var(--w2);">2</span><span class="t " style="left:64.200px;top:17.357px;font-size:13px;font-weight:400;color:var(--w3);">70 × 8</span><i class="box b1"></i><i class="box b2"></i><span class="t " style="left:201.670px;width:70px;text-align:center;top:15.971px;font-size:16px;font-weight:600;color:var(--w1);">70</span><span class="t " style="left:279.000px;width:50px;text-align:center;top:15.971px;font-size:16px;font-weight:600;color:var(--w1);">8</span><i class="circ0"></i><i class="circ1"></i><i class="m chk" style="left:353.333px;top:14.667px;width:19.334px;height:19.333px;color:#000;--mk:url(img/w-chk.png)"></i></div><i class="wl" style="top:704.000px;height:0.667px"></i><div class="wrow done" id="r12" style="top:704.334px;height:48.000px"><span class="t " style="left:25.170px;width:30px;text-align:center;top:16.393px;font-size:15px;font-weight:600;color:var(--w2);">3</span><span class="t " style="left:64.200px;top:17.357px;font-size:13px;font-weight:400;color:var(--w3);">70 × 8</span><i class="box b1"></i><i class="box b2"></i><span class="t " style="left:201.670px;width:70px;text-align:center;top:15.971px;font-size:16px;font-weight:600;color:var(--w1);">70</span><span class="t " style="left:279.000px;width:50px;text-align:center;top:15.971px;font-size:16px;font-weight:600;color:var(--w1);">8</span><i class="circ0"></i><i class="circ1"></i><i class="m chk" style="left:353.333px;top:14.667px;width:19.334px;height:19.333px;color:#000;--mk:url(img/w-chk.png)"></i></div><i class="wl" style="top:752.334px;height:0.667px"></i><div class="wrow" id="r13" role="button" tabindex="0" aria-label="Log set 4" style="top:753.000px;height:48.000px"><span class="t " style="left:25.170px;width:30px;text-align:center;top:16.393px;font-size:15px;font-weight:600;color:var(--w2);">4</span><span class="t " style="left:64.200px;top:17.357px;font-size:13px;font-weight:400;color:var(--w3);">70 × 7</span><i class="box b1"></i><i class="box b2"></i><span class="t " style="left:201.670px;width:70px;text-align:center;top:15.971px;font-size:16px;font-weight:600;color:var(--w1);">70</span><span class="t " style="left:279.000px;width:50px;text-align:center;top:15.971px;font-size:16px;font-weight:600;color:var(--w1);">7</span><i class="circ0"></i><i class="circ1"></i><i class="m chk" style="left:353.333px;top:14.667px;width:19.334px;height:19.333px;color:#000;--mk:url(img/w-chk.png)"></i></div><i class="wl" style="top:801.000px;height:0.667px"></i><i class="m " style="left:28.667px;top:817.0px;width:13.000px;height:13.000px;color:var(--w2);--mk:url(img/w-plus.png)"></i><span class="t " style="left:50.200px;top:816.357px;font-size:13px;font-weight:400;color:var(--w2);">Add set</span><span class="t " style="right:28.700px;text-align:right;top:816.357px;font-size:13px;font-weight:400;color:var(--w3);"><span id="frac1">3/4</span></span>
+  <div class="wcard" style="top:859px;height:200px"></div><span class="t " style="left:28.200px;top:868.089px;font-size:17px;font-weight:600;color:var(--w1);">Incline dumbbell press</span>
+</div><div class="view" id="scan"><div class="slice s0" style="top:0px;height:326px;background-position:0 0px"></div><div class="slice" style="top:326px;height:162px;background-position:0 -326px"></div><div class="slice" style="top:488px;height:94.5px;background-position:0 -488px"></div><div class="slice" style="top:582.5px;height:85.0px;background-position:0 -582.5px"></div><div class="slice" style="top:667.5px;height:110.5px;background-position:0 -667.5px"></div><div class="slice" style="top:778px;height:96px;background-position:0 -778px"></div></div>
+<i class="m clock"></i><i class="m sr"></i><div class="island"></div>
+</div><script>
+const $ = s => document.querySelector(s), root = document.documentElement;
+const MEALS = [["Oats, berries",0,0,412,16,64,10],["Chicken, rice",0,0,642,52,68,15],["Flat white",0,0,118,7,9,6]];
+const fmt = n => Math.round(n).toLocaleString('en-US');
+// BakerFramedGeometry.macroRects, ported.
+function macroRects(P, C, F) {
+  const seam = 3.6, av = 100 - seam, g = [P, C, F].map(v => Math.max(0, v || 0)), big = Math.max(...g);
+  if (!(big > 0)) return null;
+  const p = g[0] / big * 4, c = g[1] / big * 4, f = g[2] / big * 9, gd = v => Math.min(av - 1.5, Math.max(1.5, v));
+  const share = p / (p + c + f), w = gd(av * av * share / (100 - seam * share)), h = gd(av * c / (c + f));
+  return { p: [0, 0, w, 100], c: [w + seam, 0, av - w, h], f: [w + seam, h + seam, av - w, av - h] };
+}
+function drawSquare(t) {
+  const r = macroRects(t.p, t.c, t.f);
+  for (const k of ['p', 'c', 'f']) { const [x, y, w, h] = r[k], el = $('#sq .' + k);
+    el.style.left = x + '%'; el.style.top = y + '%'; el.style.width = w + '%'; el.style.height = h + '%'; }
+}
+let shown = 3, anim = null;
+function totals(n) { return MEALS.slice(0, n).reduce((a, m) => ({ k: a.k + m[3], p: a.p + m[4], c: a.c + m[5], f: a.f + m[6] }), { k: 0, p: 0, c: 0, f: 0 }); }
+function setNumbers(t) {
+  $('#kcal').textContent = fmt(t.k); $('#mp').textContent = fmt(t.p); $('#mc').textContent = fmt(t.c); $('#mf').textContent = fmt(t.f);
+}
+function setMeals(n, animate) {
+  const from = totals(shown), to = totals(n), reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  shown = n;
+  document.querySelectorAll('.meal').forEach(r => { const on = +r.dataset.i < n;
+    r.style.opacity = on ? 1 : 0; r.style.transform = on ? 'none' : 'translateY(10px)'; });
+  document.querySelectorAll('.sep').forEach((s, i) => { s.style.opacity = i < n - 1 ? 1 : 0; });
+  $('#mealcard').style.height = (173.333 - (3 - n) * 58) + 'px';
+  $('#barfill').style.width = (to.k / 2140 * 100) + '%';
+  drawSquare(to);
+  cancelAnimationFrame(anim);
+  if (!animate || reduce) { setNumbers(to); return; }
+  const t0 = performance.now(), dur = n > 2 ? 560 : 360;
+  const step = now => { const u = Math.min(1, (now - t0) / dur), k = 1 - Math.pow(1 - u, 3);
+    setNumbers({ k: from.k + (to.k - from.k) * k, p: from.p + (to.p - from.p) * k, c: from.c + (to.c - from.c) * k, f: from.f + (to.f - from.f) * k });
+    if (u < 1) anim = requestAnimationFrame(step); };
+  anim = requestAnimationFrame(step);
+}
+window.setMeals = setMeals;
+window.setView = v => { root.dataset.view = v; };
+const q = new URLSearchParams(location.search);
+setMeals(q.has('meals') ? +q.get('meals') : 3, false);
+if (q.get('view')) setView(q.get('view'));
+// ?play: run the Today demo inside the frame (a meal lands, holds, is undone, lands again), paused while off screen.
+if (q.has('play') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  let seen = false; new IntersectionObserver(([e]) => { seen = e.isIntersecting; }).observe(document.getElementById('screen'));
+  (async () => {
+    setMeals(2, false); await wait(1700 + (+q.get('play') || 0) * 1000);
+    for (;;) {
+      while (!seen) await wait(400);
+      setMeals(3, true); await wait(7000);
+      while (!seen) await wait(400);
+      setMeals(2, true); await wait(1500);
+    }
+  })();
+}
+
+// Barcode: per 100 g of the sample product, the ruler's constants from BakerScale.
+const SS = .9602, PB = { k: 587.5, p: 24.0625, c: 20, f: 50 }, STEP = 5, MAJOR = 10, SPACING = 12, COUNT = 60, SERVING = 32;
+const rc = $('#rc'), rx = rc.getContext('2d'); let rOffset = 6 * SPACING, grams = SERVING;
+function sizeCanvas() { const k = Math.max(2, devicePixelRatio || 1) * 1.5; rc.width = 370 * k; rc.height = 70 * k; rx.setTransform(k, 0, 0, k, 0, 0); drawRuler(); }
+function drawRuler() {
+  const W = 370; rx.clearRect(0, 0, W, 70);
+  const first = Math.max(0, Math.floor((rOffset - W / 2) / SPACING) - 1), last = Math.min(COUNT, Math.ceil((rOffset + W / 2) / SPACING) + 1);
+  rx.font = '12px -apple-system, BlinkMacSystemFont, "SF Pro Text", InterF, sans-serif'; rx.textAlign = 'center'; rx.textBaseline = 'alphabetic';
+  for (let t = first; t <= last; t++) {
+    const x = W / 2 + t * SPACING - rOffset, big = t % MAJOR === 0, mid = !big && t % (MAJOR / 2) === 0;
+    const top = big ? 6 : mid ? 14 : 20, w = big ? 1 : .5;
+    rx.fillStyle = big ? 'rgba(17,17,19,.9)' : 'rgba(17,17,19,.38)'; rx.fillRect(x - w / 2, top, w, 40 - top);
+    if (big) { const label = String(t * STEP), half = rx.measureText(label).width / 2, room = Math.min(x - half, W - x - half);
+      if (room > 0) { rx.globalAlpha = Math.min(1, room / 12); rx.fillStyle = '#525256'; rx.fillText(label, x, 58); rx.globalAlpha = 1; } }
+  }
+  rx.globalCompositeOperation = 'destination-in';
+  const g = rx.createLinearGradient(0, 0, W, 0); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(.22, '#000'); g.addColorStop(.78, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  rx.fillStyle = g; rx.fillRect(0, 0, W, 70); rx.globalCompositeOperation = 'source-over';
+}
+const one = v => { const r = Math.round(v * 10) / 10; return Number.isInteger(r) ? String(r) : r.toFixed(1); };
+const CHOICES = [['1 serving', 32], ['2 servings', 64], ['100 g', 100]];
+$('#chips').innerHTML = CHOICES.map(([l, g]) => `<span class="chip" role="button" tabindex="0" data-g="${g}">${l}</span>`).join('');
+function showGrams(g) {
+  grams = g; const f = g / 100, house = g === 32 ? '1 serving' : g === 64 ? '2 servings' : null;
+  $('#bg').textContent = Math.round(g);
+  $('#bserv').innerHTML = (house ? `<b>${house}</b><span class="dot">·</span>` : '') + `<b>${Math.round(PB.k * f).toLocaleString("en-US")}</b><span class="u">&nbsp;kcal</span>`;
+  $('#bmac').innerHTML = `<span><b>${one(PB.p * f)}</b><i>P</i></span><span><b>${one(PB.c * f)}</b><i>C</i></span><span><b>${one(PB.f * f)}</b><i>F</i></span>`;
+  document.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', Math.abs(+c.dataset.g - g) < .5));
+  const r = macroRects(PB.p * f, PB.c * f, PB.f * f);
+  $('#bsq').style.opacity = r ? 1 : 0;
+  if (r) for (const k of ['p', 'c', 'f']) { const [x, y, w, h] = r[k], el = $('#bsq .' + k);
+    el.style.left = x + '%'; el.style.top = y + '%'; el.style.width = w + '%'; el.style.height = h + '%'; }
+}
+let rAnim = null;
+function animateOffset(to, dur, ease, onStep) {
+  cancelAnimationFrame(rAnim); const from = rOffset, t0 = performance.now();
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) dur = 0;
+  const step = now => { const u = dur ? Math.min(1, (now - t0) / dur) : 1; rOffset = from + (to - from) * ease(u); drawRuler(); onStep && onStep();
+    if (u < 1) rAnim = requestAnimationFrame(step); };
+  rAnim = requestAnimationFrame(step);
+}
+const snappy = u => { const s = 1.70158 * 0.6; return 1 + (s + 1) * Math.pow(u - 1, 3) + s * Math.pow(u - 1, 2); };
+function pick(g) { showGrams(g); animateOffset(Math.round(g / STEP) * SPACING, 220, snappy); }
+document.addEventListener('click', ev => { const c = ev.target.closest('.chip'); if (c) { pick(+c.dataset.g); parent?.postMessage?.({ baker: 'touched' }, '*'); } });
+document.addEventListener('keydown', ev => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches?.('.chip, #r13')) { ev.preventDefault(); ev.target.click(); } });
+// Drag: ticks follow the finger, resistance past the ends, a flick glides on and lands on a step.
+const stepAt = o => Math.min(COUNT, Math.max(0, Math.round(o / SPACING)));
+let drag = null;
+$('#ruler').addEventListener('pointerdown', ev => { cancelAnimationFrame(rAnim); drag = { x: ev.clientX, o: rOffset, t: performance.now(), v: 0, lx: ev.clientX };
+  $('#ruler').setPointerCapture(ev.pointerId); parent?.postMessage?.({ baker: 'touched' }, '*'); });
+$('#ruler').addEventListener('pointermove', ev => { if (!drag) return;
+  const now = performance.now(), raw = drag.o - (ev.clientX - drag.x) / SS, end = COUNT * SPACING;
+  rOffset = raw < 0 ? raw * .35 : raw > end ? end + (raw - end) * .35 : raw;
+  const dt = Math.max(1, now - drag.t); drag.v = -((ev.clientX - drag.lx) / SS) / dt * 1000; drag.t = now; drag.lx = ev.clientX;
+  drawRuler(); const g = stepAt(rOffset) * STEP; if (g !== grams) showGrams(g); });
+const lift = () => { if (!drag) return; const v = performance.now() - drag.t > 80 ? 0 : drag.v, speed = Math.abs(v);
+  const carry = speed > 400 ? (speed - 400) * .499 * Math.sign(v) : 0, land = stepAt(rOffset + carry); drag = null;
+  const dur = Math.min(450, 120 + Math.abs(land * SPACING - rOffset) * 2.2);
+  animateOffset(land * SPACING, dur, u => 1 - Math.pow(1 - u, 3), () => { const g = stepAt(rOffset) * STEP; if (g !== grams) showGrams(g); }); };
+$('#ruler').addEventListener('pointerup', lift); $('#ruler').addEventListener('pointercancel', lift);
+// For the page: glide the ruler to a weight, as a flick would.
+window.glideTo = (g, dur = 900) => { const s0 = stepAt(rOffset); animateOffset(Math.round(g / STEP) * SPACING, dur, u => 1 - Math.pow(1 - u, 4), () => { const k = stepAt(rOffset); if (k !== s0 && k * STEP !== grams) showGrams(k * STEP); }); };
+window.pick = pick;
+showGrams(SERVING); sizeCanvas();
+
+// Workout: the session clock runs; tapping set 4's circle logs it.
+let wsec = 38 * 60 + 17;
+setInterval(() => { wsec++; $('#wtime').textContent = `${Math.floor(wsec / 60)}:${String(wsec % 60).padStart(2, '0')}`; }, 1000);
+function setLogged(on) {
+  $('#r13').classList.toggle('done', on);
+  $('#wsets').textContent = on ? 10 : 9; $('#wkg').textContent = on ? '4,516' : '4,026'; $('#frac1').textContent = on ? '4/4' : '3/4';
+}
+window.setLogged = setLogged;
+$('#r13').addEventListener('click', () => { setLogged(!$('#r13').classList.contains('done')); parent?.postMessage?.({ baker: 'touched' }, '*'); });
+
+window.playScan = () => { const v = $('#scan'), sl = [...v.querySelectorAll('.slice')];
+  v.classList.add('wait'); void v.offsetWidth;
+  requestAnimationFrame(() => { v.classList.remove('wait'); sl.forEach((el, i) => { el.style.transitionDelay = i ? (i - 1) * 110 + 'ms' : '0ms'; }); }); };
+window.holdScan = () => $('#scan').classList.add('wait');
+</script></body></html>

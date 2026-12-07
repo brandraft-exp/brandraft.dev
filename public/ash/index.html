@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ash</title>
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="img/icon.png">
+<link rel="apple-touch-icon" href="img/icon.png">
+<link rel="preload" href="img/icons@4x.webp" as="image">
+<link rel="stylesheet" href="../shared/page.css">
+<style id="film-css">
+  @font-face { font-family: PlexMono; src: url(fonts/IBMPlexMono-Regular.woff2) format("woff2"); font-display: swap; }
+  :root { --ember: #e2763a; --ink2: #000; --mono: ui-monospace, "SF Mono", Menlo, PlexMono, monospace;
+    --well: rgba(0,0,0,.3); --well-line: rgba(255,255,255,.07); }
+  /* Over the light desk the glass turns light. */
+  .dock.flip { --ink2: #F2F1ED; --well: rgba(255,255,255,.5); --well-line: rgba(0,0,0,.08); }
+  .dock .get, .dock .cmd, .dock .cmd button { transition: color .35s, background-color .35s, box-shadow .35s; }
+
+  /* A MacBook display, 1470 x 956 points, as Ash sees it. */
+  .mac { position: absolute; left: 0; top: 0; width: 1470px; height: 956px; pointer-events: none; }
+  .lid { position: absolute; left: -20px; top: -20px; width: 1510px; height: 1004px; border-radius: 30px; background: #0b0b0c;
+    box-shadow: 0 0 0 2.5px #9c9ea1, 0 0 0 3.5px #5f6164, 0 90px 160px -50px rgba(0,0,0,.75), 0 30px 60px -24px rgba(0,0,0,.45); }
+  .scr { position: absolute; left: 0; top: 0; width: 1470px; height: 956px; border-radius: 12px 12px 3px 3px; overflow: hidden; overflow: clip; }
+  .scr > .app { position: absolute; left: 0; top: 0; width: 1470px; height: 956px; }
+  .notch { position: absolute; left: 640px; top: 0; width: 190px; height: 32px; border-radius: 0 0 12px 12px; background: #000; }
+  .menubar { position: absolute; left: 0; right: 0; top: 0; height: 34px; display: flex; align-items: center; gap: 21px; padding: 0 22px;
+    font: 13.5px/1 -apple-system, BlinkMacSystemFont, InterF, sans-serif; color: rgba(255,255,255,.93); text-shadow: 0 0 10px rgba(0,0,0,.18); }
+  .menubar b { font-weight: 700; } .menubar .r { margin-left: auto; }
+  .app[data-theme="light"] .menubar { color: rgba(0,0,0,.84); text-shadow: none; }
+
+  /* The glass, rebuilt: a brightened copy of the wallpaper under the tint. */
+  .app #panel { -webkit-backdrop-filter: none; backdrop-filter: none; background: transparent; transition: none; top: 153px; transform-origin: 50% 0;
+    box-shadow: 0 0 0 .5px rgba(0,0,0,.28), 0 24px 60px rgba(0,0,0,.34), 0 4px 14px rgba(0,0,0,.16); }
+  .app[data-theme="light"] #panel { box-shadow: 0 0 0 .5px rgba(0,0,0,.12), 0 24px 60px rgba(60,40,20,.22), 0 4px 14px rgba(60,40,20,.1); }
+  .matclip { position: absolute; inset: 0; border-radius: 26px; overflow: hidden; }
+  .mat { position: absolute; left: -395px; top: -153px; width: 1470px; height: 956px; filter: saturate(1.9) brightness(1.12); }
+  .mat::after { display: none; }
+  .matclip::after { content: ""; position: absolute; inset: 0; border-radius: 26px; background: var(--tint);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.3), inset 0 0 0 1px rgba(255,255,255,.12), inset 0 -1px 0 rgba(255,255,255,.05); }
+  .app[data-theme="light"] .matclip::after { box-shadow: inset 0 .5px 0 rgba(255,255,255,.9), inset 0 0 0 .5px rgba(255,255,255,.55); }
+  .app .row .ic { background-image: url(img/icons@4x.webp); }
+  #caret.typing { animation: none; }
+
+  .word { font-weight: 640; font-size: 24px; letter-spacing: -.03em; }
+  .dock { gap: 18px; }
+  .cmd { display: flex; align-items: center; gap: 2px; height: 44px; padding: 0 2px 0 14px; border-radius: 12px; min-width: 0;
+    background: var(--well); box-shadow: inset 0 0 0 .5px var(--well-line); }
+  .cmd code { flex: 1 1 auto; min-width: 0; font: 400 14px/1 var(--mono); white-space: nowrap; overflow-x: auto; scrollbar-width: none; padding: 4px 0; }
+  .cmd code::-webkit-scrollbar { display: none; }
+  .cmd button { flex: none; width: 40px; height: 40px; border: 0; border-radius: 10px; background: transparent; color: var(--soft); cursor: pointer; display: grid; place-items: center; }
+  .cmd button:hover { color: var(--fg); }
+  .cmd button svg { width: 17px; height: 17px; }
+  .cmd button .ok { display: none; } .cmd button.done .ok { display: block; } .cmd button.done .cp { display: none; } .cmd button.done { color: var(--ember); }
+  .get { display: grid; place-items: center; height: 44px; padding: 0 18px; border-radius: 12px; background: var(--fg); color: var(--ink2); font-weight: 560; white-space: nowrap; }
+  .get:hover { opacity: .88; }
+  :focus-visible { outline-color: var(--ember); }
+  @media (max-width: 640px) {
+    .dock { left: var(--pad); right: var(--pad); transform: none; width: auto; max-width: none; flex-wrap: wrap; gap: 10px 16px; padding: 10px 10px 10px 18px; }
+    .cmd { order: 9; flex: 1 0 100%; margin-left: -8px; padding-left: 12px; }
+  }
+  @media (max-width: 410px) { .cmd code { font-size: 12.5px; } .cmd button { width: 36px; } }
+</style>
+</head>
+<body>
+<div class="stage" id="stage" role="img" aria-label="Ash in use"><div class="world" id="world"></div></div>
+<header class="top chrome">
+  <a class="home" href="../">Brandraft</a>
+  <button class="pp lg" type="button" aria-label="Pause"><svg viewBox="0 0 40 40" fill="currentColor" aria-hidden="true"><circle class="ring" cx="20" cy="20" r="17.25"/><g class="pause"><rect x="15.5" y="14.5" width="3" height="11" rx="1"/><rect x="21.5" y="14.5" width="3" height="11" rx="1"/></g><path class="play" d="M17 14.6v10.8c0 .6.7 1 1.2.6l7.7-5.4c.4-.3.4-.9 0-1.2l-7.7-5.4c-.5-.4-1.2 0-1.2.6z"/></svg></button>
+</header>
+<footer class="dock chrome lg">
+  <a class="name word" href="./">Ash</a>
+  <div class="cmd"><code>brew install --cask brandraft/tap/ash</code>
+    <button type="button" aria-label="Copy the install command"><svg class="cp" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="6" y="6" width="9" height="9" rx="2"/><path d="M12 6V4.5A1.5 1.5 0 0 0 10.5 3h-6A1.5 1.5 0 0 0 3 4.5v6A1.5 1.5 0 0 0 4.5 12H6"/></svg><svg class="ok" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 9.5 3 3 7-7"/></svg></button></div>
+  <a class="src" href="https://github.com/brandraft/ash" aria-label="Source on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
+  <a class="get" href="https://github.com/brandraft/ash/releases/latest/download/Ash.dmg">Download</a>
+</footer>
+
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script src="../shared/film.js"></script>
+<script>
+document.querySelector('.cmd button').addEventListener('click', async e => {
+  const b = e.currentTarget;
+  try { await navigator.clipboard.writeText('brew install --cask brandraft/tap/ash'); b.classList.add('done'); setTimeout(() => b.classList.remove('done'), 1600); } catch {}
+});
+(async () => {
+  const { clamp, lerp, ease, out, seg, keys, set, look, frame, play } = Film;
+  const stage = document.getElementById('stage'), world = document.getElementById('world'), button = document.querySelector('.pp'), dock = document.querySelector('.dock');
+  stage.addEventListener('click', () => button.click());
+
+  // ---- The launcher, from screen.html: wallpaper and panel. Two copies, dark on ember and light on bone, for the change of theme.
+  const doc = await Film.inline('screen.html');
+  const mat = document.createElement('style');
+  mat.textContent = (doc.scopedCSS.match(/[^{}]*#desk[^{}]*\{[^{}]*\}/g) || []).join('\n').replace(/#desk/g, '.mat');
+  document.head.insertBefore(mat, document.getElementById('film-css'));
+  for (const id of ['in', 'note']) doc.getElementById(id).remove();
+  const panelHTML = doc.getElementById('panel').outerHTML, deskHTML = doc.getElementById('desk').outerHTML;
+  const BAR = '<div class="menubar"><b>Finder</b><span>File</span><span>Edit</span><span>View</span><span>Go</span><span>Window</span><span>Help</span><span class="r">Mon 7 Dec&nbsp;&nbsp;9:41</span></div>';
+  const mac = document.createElement('div'); mac.className = 'mac';
+  const copy = (theme, wall) => `<div class="app ${theme}" data-theme="${theme}" data-wall="${wall}">${deskHTML}${BAR}${panelHTML}</div>`;
+  mac.innerHTML = `<div class="lid"></div><div class="scr">${copy('dark', 'ember')}${copy('light', 'bone')}<div class="notch"></div></div>`;
+  world.appendChild(mac);
+  const copies = [...mac.querySelectorAll('.app')].map(app => {
+    const q = s => app.querySelector(s), panel = q('#panel');
+    panel.insertAdjacentHTML('afterbegin', '<div class="matclip"><div class="mat"></div></div>');
+    return { app, panel, list: q('#list'), txt: q('#txt'), ph: q('#ph'), caret: q('#caret'), sep: q('#sep') };
+  });
+  const [dark, light] = copies;
+  await document.fonts.ready;
+
+  // Rows, drawn the way the app draws them.
+  const SYM = {
+    calc: '<svg class="sym" viewBox="0 0 22 22"><path d="M5 8.6h12M5 13.6h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+    web: '<svg class="sym" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7.6"/><ellipse cx="11" cy="11" rx="3.4" ry="7.6"/><path d="M3.6 11h14.8M5 7h12M5 15h12" stroke-width="1.3"/></svg>',
+    search: '<svg class="sym" viewBox="0 0 22 22"><circle cx="9.6" cy="9.6" r="5.9" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M13.9 13.9 18 18" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>'
+  };
+  const KIND = { app: '', pane: 'System Settings', calc: 'Calculator', web: 'Website', search: 'Web Search' };
+  const ACTION = { app: 'Open  ↩︎', pane: 'Open Settings  ↩︎', calc: 'Copy  ↩︎', web: 'Open URL  ↩︎', search: 'Search  ↩︎' };
+  // (An app row's class can't be "app": the screen's stylesheet is scoped to .app.)
+  const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const results = new Map();
+  const resultsFor = q => { if (!results.has(q)) results.set(q, AshEngine.results(q)); return results.get(q); };
+  let shownQ = null, shownSel = -1;
+  function draw(q, sel) {
+    if (q === shownQ && sel === shownSel) return; shownQ = q; shownSel = sel;
+    const rows = resultsFor(q), n = rows.length, h = n ? 52 + 1 + 12 + n * 44 : 52;
+    const html = rows.map((r, i) => {
+      const lead = r.icon !== undefined ? `<i class="ic" style="background-position:${-(r.icon % 12) * 32}px ${-Math.floor(r.icon / 12) * 32}px"></i>` : SYM[r.kind];
+      return `<div class="row ${r.kind === 'app' ? 'k-app' : r.kind}${i === sel ? ' sel' : ''}">${lead}<span class="ti">${esc(r.title)}</span><span class="ac">${i === sel ? ACTION[r.kind] : KIND[r.kind]}</span></div>`;
+    }).join('');
+    for (const c of copies) {
+      c.list.innerHTML = html;
+      c.txt.textContent = q; c.ph.style.display = q ? 'none' : '';
+      c.panel.style.height = h + 'px'; c.sep.style.display = n ? 'block' : 'none';
+      c.caret.style.left = 55.5 + (q ? c.txt.offsetWidth : 0) + 'px';
+    }
+  }
+
+  // ---- The film, in seconds. Summoned, four searches, light and dark, dismissed: it ends where it starts.
+  const LENGTH = 22, OPEN = .9, SHUT = 19.6;
+  // Typing: uneven keys, like a person. [start, end, text, cleared at].
+  const TYPE = [[2.3, 3.5, 'termnial', 5.2], [5.6, 6.6, '72f to c', 8], [8.4, 10.4, 'github.com/brandraft', 12], [12.3, 12.3, 'p', SHUT]];
+  const rand = i => { const x = Math.sin(i * 12.9898) * 43758.5453; return x - Math.floor(x); };
+  const beats = TYPE.map(([a, b, s]) => { const w = [...s].map((ch, i) => (ch === ' ' ? 1.7 : 1) * (.6 + .8 * rand(i + s.length * 7)));
+    const tot = w.reduce((x, y) => x + y, 0) - w[0]; let acc = 0; return w.map((x, i) => { if (i) acc += x; return a + (b - a) * (tot ? acc / tot : 0); }); });
+  function typed(t) {
+    for (let k = 0; k < TYPE.length; k++) { const [a, b, s, c] = TYPE[k];
+      if (t >= a && t < c) { let n = 0; while (n < s.length && beats[k][n] <= t) n++; return { q: s.slice(0, n), typing: t <= b + .4 }; } }
+    return { q: '', typing: false };
+  }
+  const selAt = t => t < 13.6 ? 0 : t < 14.2 ? 1 : 2;                 // then down the list with the arrow key
+  const LIGHT = [14.9, 16.4], DARK = [17.6, 19.1];
+
+  // ---- Framing, in desktop points: the whole display in the space the controls leave.
+  let F, s0, sP;
+  function measure() {
+    F = frame(stage);
+    s0 = Math.min(F.vw * .86 / 1510, F.ah * .9 / 1004);
+    sP = Math.min(F.vw * .94 / 680, F.ah * .68 / 460);                // the panel, full width on a phone
+  }
+  measure();
+  const P = () => F.vw < F.vh, Z = s => s / s0;
+  const R = () => ({ fx: 735, fy: 478, z: 1 });
+  const PANEL = k => ({ fx: 735, fy: P() ? 478 : 361, z: Z(sP * k) });
+  // On a phone, close-ups keep the panel's left edge (the field and the icons) just inside the frame.
+  const LEFT = (k, fy) => ({ fx: 395 - 10 + F.vw / 2 / (sP * k), fy, z: Z(sP * k) });
+  const near = (pk, fy, dk, dfx = 735, dfy = 236) => P() ? LEFT(pk, fy) : { fx: dfx, fy: dfy, z: Z(sP * dk) };
+  const CAM = [
+    [0, R], [1.1, R],
+    [2.1,  () => near(1.6, 215, 1.25)],                                 // a typo, forgiven
+    [5.2,  () => near(1.64, 215, 1.3)],
+    [6.2,  () => near(2.1, 222, 1.8, 640, 226)],                        // sums and units
+    [8,    () => near(2.15, 222, 1.86, 650, 226)],
+    [9,    () => near(1.5, 222, 1.25)],                                 // addresses
+    [12,   () => near(1.53, 222, 1.28)],
+    [13,   () => P() ? LEFT(1.35, 345) : PANEL(1)],                     // everything
+    [14.6, () => P() ? LEFT(1.35, 345) : PANEL(1)],
+    [15.6, () => P() ? LEFT(1.37, 345) : { fx: 735, fy: 430, z: Z(sP * .8) }],   // light and dark
+    [19.2, () => P() ? LEFT(1.39, 345) : { fx: 735, fy: 430, z: Z(sP * .82) }],
+    [20.8, R], [LENGTH, R],
+  ];
+
+  function render(t) {
+    const c = keys(CAM, t);
+    look(world, F.cx, F.cy, c, s0 * c.z);
+
+    // Summoned and dismissed.
+    const shown = t >= OPEN && t < SHUT, u = out(seg(t, OPEN, OPEN + .2));
+    for (const cp of copies) {
+      set(cp.panel, 'visibility', shown ? 'visible' : 'hidden');
+      set(cp.panel, 'opacity', String(shown ? u : 0));
+      set(cp.panel, 'transform', shown && u < 1 ? `scale(${.97 + .03 * u})` : '');
+    }
+
+    // What's typed, and what Ash finds.
+    const { q, typing } = typed(t);
+    draw(q, q === 'p' ? selAt(t) : 0);
+    for (const cp of copies) cp.caret.classList.toggle('typing', typing);
+
+    // Light and dark: the light desk sweeps in from the left, then the dark one comes back the same way.
+    const w1 = ease(seg(t, ...LIGHT)), w2 = ease(seg(t, ...DARK));
+    set(light.app, 'visibility', w1 > 0 && w2 < 1 ? 'visible' : 'hidden');
+    set(light.app, 'clipPath', `inset(0 ${100 * (1 - w1)}% 0 ${100 * w2}%)`);
+    set(dark.app, 'visibility', w1 < 1 || w2 > 0 ? 'visible' : 'hidden');
+
+    // The glass under the controls turns light when the light desk is behind it.
+    const under = F.cy + (956 - c.fy) * s0 * c.z > F.bottom + 24;
+    const flip = under && w1 > .5 && w2 < .5;
+    if (dock.classList.contains('flip') !== flip) dock.classList.toggle('flip', flip);
+  }
+  play({ stage, render, resize: measure, length: LENGTH, still: 14.4, button });
+})();
+</script>
+</body>
+</html>

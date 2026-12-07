@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>loopsters</title>
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="img/icon.png">
+<link rel="apple-touch-icon" href="img/icon.png">
+<link rel="preload" href="fonts/InstrumentSerif-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../shared/page.css">
+<style id="film-css">
+  @font-face { font-family: Instrument; src: url(fonts/InstrumentSerif-Regular.woff2) format("woff2"); font-display: swap; }
+
+  .phone { position: absolute; left: 0; top: 0; width: 402px; height: 874px; }
+  .phone .rim { position: absolute; left: -14px; top: -14px; width: 430px; height: 902px; border-radius: 76px;
+    background: linear-gradient(140deg, #ecebe7 0%, #a5a6a2 30%, #dededa 52%, #8f908c 78%, #cbcbc7 100%);
+    box-shadow: 0 50px 90px -20px rgba(28,52,52,.32), 0 18px 34px -10px rgba(28,52,52,.2); }
+  .phone .bezel { position: absolute; left: -11px; top: -11px; width: 424px; height: 896px; border-radius: 73px; background: #0b0b0c; }
+  .phone .app { position: absolute; left: 0; top: 0; width: 402px; height: 874px; border-radius: 62px; overflow: hidden; overflow: clip;
+    -webkit-mask-image: -webkit-radial-gradient(white, black); }
+  .phone .app.over { visibility: hidden; }
+
+  .word { font: 400 30px/1 Instrument; letter-spacing: 0; }
+</style>
+</head>
+<body>
+<div class="stage" id="stage" role="img" aria-label="loopsters in use"><div class="world" id="world"></div></div>
+<header class="top chrome">
+  <a class="home" href="../">Brandraft</a>
+  <button class="pp lg" type="button" aria-label="Pause"><svg viewBox="0 0 40 40" fill="currentColor" aria-hidden="true"><circle class="ring" cx="20" cy="20" r="17.25"/><g class="pause"><rect x="15.5" y="14.5" width="3" height="11" rx="1"/><rect x="21.5" y="14.5" width="3" height="11" rx="1"/></g><path class="play" d="M17 14.6v10.8c0 .6.7 1 1.2.6l7.7-5.4c.4-.3.4-.9 0-1.2l-7.7-5.4c-.5-.4-1.2 0-1.2.6z"/></svg></button>
+</header>
+<footer class="dock chrome lg">
+  <a class="name word" href="./">loopsters</a>
+  <a class="src" href="https://github.com/brandraft/loopsters" aria-label="Source on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
+  <a class="badge" href="https://apps.apple.com/app/loopsters-for-lobsters/id6842836901"><img src="img/app-store-black.svg" alt="Download on the App Store"></a>
+</footer>
+
+<script src="../shared/film.js"></script>
+<script>
+(async () => {
+  const { clamp, lerp, ease, out, seg, keys, set, text, look, frame, touches, play } = Film;
+  const stage = document.getElementById('stage'), world = document.getElementById('world'), button = document.querySelector('.pp'), dock = document.querySelector('.dock');
+  stage.addEventListener('click', () => button.click());
+
+  // ---- The app: the same rebuild as screen.html, put straight into this page.
+  const doc = await Film.inline('screen.html');
+  const screenHTML = doc.getElementById('screen').outerHTML;
+  const S = await (await fetch('scroll.json')).json();
+  const phone = document.createElement('div'); phone.className = 'phone';
+  // A second copy of the screen lies over the first while the paper changes.
+  phone.innerHTML = `<div class="rim"></div><div class="bezel"></div>` +
+    `<div class="app" data-theme="paper" data-dark="0" data-view="feed">${screenHTML}</div>` +
+    `<div class="app over" data-theme="sepia" data-dark="0" data-view="feed">${screenHTML}</div><div class="touch"></div>`;
+  world.appendChild(phone);
+  const [app, over] = phone.querySelectorAll('.app'), $ = s => app.querySelector(s), $$ = s => [...app.querySelectorAll(s)];
+  const touch = phone.querySelector('.touch');
+  await document.fonts.ready;
+
+  for (const a of [app, over]) { a.querySelector('#feed').style.opacity = 1; const c = a.querySelector('#comments'); c.style.opacity = 1; c.style.visibility = 'hidden'; }
+  over.querySelector('#edge').style.opacity = 0; over.querySelector('#sb').style.opacity = 0;
+
+  // Measure the screen once.
+  const rows = $$('#list .row'), cms = $$('.cm');
+  const feed = $('#feed'), comments = $('#comments');
+  const listTop = 116, clistTop = 132;
+  const rowY = rows.map(r => [listTop + r.offsetTop, r.offsetHeight]);
+  // The thread to fold: the first comment and its replies.
+  const kids = []; for (let i = 1; i < cms.length && +cms[i].dataset.depth > 0; i++) kids.push(cms[i]);
+  const after = cms.slice(1 + kids.length);
+  const c1 = cms[0], c1body = c1.querySelector('.cbody'), c1replies = c1.querySelector('.replies');
+  const yBefore = after.length ? after[0].offsetTop : 0;
+  c1.classList.add('collapsed'); kids.forEach(k => k.classList.add('hidden'));
+  const yAfter = after.length ? after[0].offsetTop : 0;
+  c1.classList.remove('collapsed'); kids.forEach(k => k.classList.remove('hidden'));
+  const foldH = yBefore - yAfter;
+  const headY = clistTop + c1.offsetTop + 30;
+
+  // ---- Framing, in screen points: the whole phone in the space the controls leave.
+  let F, s0;
+  function measure() { F = frame(stage); s0 = Math.min(F.ah * (F.vw < F.vh ? .94 : .88) / 902, F.vw * .84 / 430); }
+  measure();
+  const P = () => F.vw < F.vh;
+  // A closer look at (fx, fy), z x the whole phone, kept on the phone.
+  const near = (fx, fy, z) => { const hw = F.vw / 2 / (s0 * z), hh = F.ah / 2 / (s0 * z);
+    return { fx: 2 * hw >= 430 ? 201 : clamp(fx, hw - 14, 416 - hw), fy: 2 * hh >= 902 ? 437 : clamp(fy, hh - 14, 888 - hh), z }; };
+  const R = () => ({ fx: 201, fy: 437, z: 1 });
+
+  // ---- The film, in seconds. It ends where it starts.
+  const LENGTH = 22;
+  const story = () => rowY[0][0] + rowY[0][1] / 2 + 20;
+  const CAM = [
+    [0, R], [1, R],
+    [2.4,  () => near(201, 470, P() ? 1.08 : 1.16)],                 // reading down the front page
+    [3.7,  () => near(201, 470, P() ? 1.1 : 1.18)],
+    [4.8,  () => near(201, 437, P() ? 1.04 : 1.1)],
+    [5.9,  () => near(201, story(), P() ? 1.4 : 1.8)],               // a story
+    [6.7,  () => near(201, story(), P() ? 1.42 : 1.83)],
+    [7.9,  () => near(201, headY + 150, P() ? 1.22 : 1.5)],          // its thread
+    [9.2,  () => near(170, headY + 60, P() ? 1.36 : 1.75)],
+    [10.9, () => near(170, headY + 70, P() ? 1.38 : 1.78)],
+    [12.1, R], [13.7, R],
+    [16.9, () => ({ fx: 201, fy: 437, z: 1.04 })],                    // the papers
+    [20.2, R], [LENGTH, R],
+  ];
+
+  // Feed scroll from the real iOS curve, at its own speed; a tap on the status bar takes it back up.
+  const A = 44, B = 178, S0 = 1.2, S1 = S0 + (B - A) / 60, UP = [3.95, 4.65];
+  function feedState(t) {
+    if (t < S0) return { y: 0 };
+    if (t < S1) { const x = A + (t - S0) * 60, i = Math.min(B - 1, Math.floor(x)), f = S[i], g = S[i + 1], u = x - i;
+      return { y: lerp(f[0], g[0], u), bar: f[1], sb: f[2] }; }
+    if (t < UP[0]) return { y: S[B][0], bar: S[B][1] };
+    if (t < UP[1]) { const u = seg(t, ...UP), k = ease(u), y = S[B][0] * (1 - k); return { y, bar: Math.min(1, y / 12), sb: [120 + 52 * (1 - k), 330 + 52 * (1 - k), 1 - u * u] }; }
+    return { y: 0 };
+  }
+  // Back to the front page with a swipe from the edge; the thread follows the finger, then lets go.
+  const SWIPE = [12.4, 13.05], swipeX = t => lerp(14, 300, ease(seg(t, ...SWIPE)));
+  function thread(t) {
+    if (t < 6.8) return 0;
+    if (t < SWIPE[0]) return ease(seg(t, 6.8, 7.35));
+    if (t < SWIPE[1]) return 1 - (swipeX(t) - 14) / 402;
+    return (1 - 286 / 402) * (1 - out(seg(t, SWIPE[1], SWIPE[1] + .28)));
+  }
+  const TAPS = [
+    { t: 3.85, x: 70, y: 24, el: touch }, { t: 6.6, x: 201, y: () => rowY[0][0] + 26, el: touch },
+    { t: 9.6, x: 120, y: () => headY - 8, el: touch }, { t: SWIPE[0], hold: SWIPE[1] - SWIPE[0], x: swipeX, y: 500, el: touch },
+  ];
+  // The papers: each laid over the last from the top, then dark, then back to the first.
+  const PAPERS = [['paper', '0'], ['sepia', '0'], ['sea', '0'], ['slate', '0'], ['pure', '0'], ['paper', '1'], ['paper', '0']];
+  const LAY = [13.9, 15, 16.1, 17.2, 18.3, 19.4], LAYD = .62;
+  function paperAt(t) {
+    let k = 0; while (k < LAY.length && t >= LAY[k] + LAYD) k++;
+    const w = k < LAY.length && t >= LAY[k] ? ease(seg(t, LAY[k], LAY[k] + LAYD)) : 0;
+    return { base: PAPERS[k], next: PAPERS[k + 1], w };
+  }
+  const theme = (a, [th, dk]) => { if (a.dataset.theme !== th) a.dataset.theme = th; if (a.dataset.dark !== dk) a.dataset.dark = dk; };
+
+  function render(t) {
+    const c = keys(CAM, t);
+    look(world, F.cx, F.cy, c, s0 * c.z);
+
+    // Feed.
+    const f = feedState(t);
+    set($('#list'), 'transform', `translateY(${-f.y}px)`);
+    set($('#edge'), 'opacity', String(f.bar ?? (f.y > 0 ? 1 : 0)));
+    const sb = $('#sb'); if (f.sb) { set(sb, 'top', f.sb[0] + 'px'); set(sb, 'height', (f.sb[1] - f.sb[0]) + 'px'); set(sb, 'opacity', String(f.sb[2])); } else set(sb, 'opacity', '0');
+
+    // Focus: everything but the first story softens.
+    const foc = seg(t, 5, 5.8) * (1 - seg(t, 6.8, 7.2));
+    rows.forEach((r, i) => {
+      if (i === 0) { set(r, 'transform', foc > 0 ? `scale(${1 + .025 * foc})` : ''); return; }
+      set(r, 'filter', foc > .01 ? `blur(${2.6 * foc}px)` : 'none'); set(r, 'opacity', String(1 - .5 * foc));
+    });
+    for (const g of feed.querySelectorAll(':scope > .glass, :scope > .g, :scope > img')) set(g, 'opacity', String(1 - .6 * foc));
+
+    // The thread pushes in from the right, as on iPhone.
+    const v = thread(t);
+    set(feed, 'transform', v > 0 ? `translateX(${-120 * v}px)` : ''); set(feed, 'opacity', String(1 - .5 * v)); set(feed, 'visibility', v < 1 ? 'visible' : 'hidden');
+    set(comments, 'transform', `translateX(${402 * (1 - v)}px)`); set(comments, 'visibility', v > 0 ? 'visible' : 'hidden');
+    set(comments, 'boxShadow', v > 0 && v < 1 ? '-10px 0 30px rgba(0,0,0,.12)' : 'none');
+    set(comments, 'backgroundColor', v > 0 && v < 1 ? 'var(--paper)' : '');
+
+    // Fold the first thread.
+    const fo = ease(seg(t, 9.75, 10.3)), done = fo >= 1;
+    c1.classList.toggle('collapsed', done); kids.forEach(k => k.classList.toggle('hidden', done));
+    text(c1replies, fo > .5 ? `▸ ${kids.length} replies` : '');
+    set(c1body, 'opacity', String(1 - clamp(fo * 2))); kids.forEach(k => set(k, 'opacity', String(1 - clamp(fo * 2))));
+    after.forEach(a => set(a, 'transform', done || fo === 0 ? '' : `translateY(${-foldH * fo}px)`));
+
+    // The papers.
+    const p = paperAt(t);
+    theme(app, p.base);
+    set(over, 'visibility', p.w > 0 ? 'visible' : 'hidden');
+    if (p.w > 0) { theme(over, p.next); set(over, 'clipPath', `inset(0 0 ${100 * (1 - p.w)}% 0)`); }
+
+    touches(TAPS, t, .35);
+
+    // The glass under the controls turns light when a light screen is behind it.
+    const under = F.cy + (874 - c.fy) * s0 * c.z > F.bottom + 24;
+    const flip = under && p.base[1] === '0';
+    if (dock.classList.contains('flip') !== flip) dock.classList.toggle('flip', flip);
+  }
+
+  play({ stage, render, resize: measure, length: LENGTH, still: 8.6, button });
+})();
+</script>
+</body>
+</html>

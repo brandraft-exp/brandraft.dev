@@ -1,0 +1,259 @@
+<!doctype html><html lang="en" data-theme="paper" data-dark="0" data-view="feed"><head><meta charset="utf-8">
+<meta name="viewport" content="width=402">
+<title>loopsters screen</title>
+<style>
+@font-face { font-family: News; src: url(fonts/Newsreader-Variable.woff2) format("woff2"); font-weight: 200 800; font-style: normal; }
+@font-face { font-family: News; src: url(fonts/Newsreader-Italic-Variable.woff2) format("woff2"); font-weight: 200 800; font-style: italic; }
+@font-face { font-family: Instrument; src: url(fonts/InstrumentSerif-Regular.woff2) format("woff2"); }
+@font-face { font-family: Plex; src: url(fonts/IBMPlexMono-Regular.woff2) format("woff2"); }
+:root[data-theme="paper"] { --paper: #F5F1E8; --card: #EFEAE0; --ink: #1F1E1C; }
+:root[data-theme="paper"][data-dark="1"] { --paper: #161513; --card: #1E1C19; --ink: #ECE7DE; }
+:root[data-theme="pure"] { --paper: #FFFFFF; --card: #F4F4F6; --ink: #111111; }
+:root[data-theme="pure"][data-dark="1"] { --paper: #000000; --card: #141416; --ink: #F2F2F5; }
+:root[data-theme="sepia"] { --paper: #F4ECD8; --card: #EAE0C8; --ink: #2B2219; }
+:root[data-theme="sepia"][data-dark="1"] { --paper: #1B1714; --card: #241F1A; --ink: #EDE4D5; }
+:root[data-theme="sea"] { --paper: #EFF4F3; --card: #E3ECEA; --ink: #172426; }
+:root[data-theme="sea"][data-dark="1"] { --paper: #131B1C; --card: #1C2729; --ink: #E5EFEF; }
+:root[data-theme="slate"] { --paper: #F2F4F8; --card: #E6EAF2; --ink: #19202C; }
+:root[data-theme="slate"][data-dark="1"] { --paper: #141923; --card: #1D2432; --ink: #E6ECF5; }
+:root { --ink2: color-mix(in srgb, var(--ink) 82%, transparent); --rule: color-mix(in srgb, var(--ink) 14%, transparent);
+  --rule2: color-mix(in srgb, var(--ink) 26%, transparent); --sbar: #000;
+  --glass1: color-mix(in srgb, var(--paper) 55%, #fff); --glass2: color-mix(in srgb, var(--paper) 75%, #fff);
+  --band: color-mix(in srgb, var(--paper) 25%, #fff); --rim: rgba(31,30,28,.15); --rim2: rgba(31,30,28,.3); --gshadow: rgba(31,30,28,.06); }
+:root[data-theme="paper"] { --band: rgb(255,249,237); }
+:root[data-dark="1"] { --sbar: #fff; --glass1: color-mix(in srgb, var(--paper) 86%, #fff); --glass2: color-mix(in srgb, var(--paper) 88%, #fff);
+  --band: color-mix(in srgb, var(--paper) 88%, #fff); --rim: rgba(0,0,0,.45); --rim2: rgba(0,0,0,.6); --gshadow: rgba(0,0,0,.25); }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 402px; height: 874px; overflow: hidden; overflow: clip; background: var(--paper); }
+body { -webkit-font-smoothing: antialiased; color: var(--ink); font-family: News; font-optical-sizing: auto; -webkit-text-size-adjust: 100%; }
+#screen { position: relative; width: 402px; height: 874px; overflow: hidden; overflow: clip; background: var(--paper); }
+.tx, #screen, .mono, .card, .glass, .pill, .hair, .rule, .m, .sb, .clock, .sr { transition: background-color .5s ease, color .5s ease, box-shadow .5s ease; }
+.view { position: absolute; inset: 0; transition: opacity .35s ease; }
+:root[data-view="feed"] #comments, :root[data-view="comments"] #feed { opacity: 0; pointer-events: none; }
+.m { display: inline-block; background-color: currentColor; -webkit-mask: var(--mk) 0 0 / 100% 100% no-repeat; mask: var(--mk) 0 0 / 100% 100% no-repeat; }
+
+/* feed */
+#list { position: absolute; left: 0; right: 0; top: 116px; }
+.row { padding: 8.667px 16px 0; }
+.hs { display: flex; align-items: flex-start; gap: 8px; }
+.iconf { width: 44px; height: 44px; flex: none; display: grid; place-items: center; }
+.fav { width: 38px; height: 38px; display: block; border-radius: 8.4px; box-shadow: 0 0 0 .333px var(--rule); }
+.mono { width: 38px; height: 38px; display: grid; place-items: center; background: var(--card); border-radius: 8.4px;
+  box-shadow: inset 0 0 0 .3333px var(--rule); font-size: 20.9px; font-weight: 600; color: var(--ink2); }
+.det { flex: 1; min-width: 0; }
+.tr { display: flex; align-items: baseline; gap: 10px; padding: 4px 0; }
+.title { font-size: 22px; font-weight: 500; flex: 0 1 auto; text-wrap: pretty; }
+.spacer { flex: 1 0 8px; }
+.score { font-size: 14px; white-space: nowrap; font-variant-numeric: tabular-nums; flex: none; }
+.tri { --mk: url(img/g-triangle.png); width: 14.667px; height: 13.333px; margin: 0 0 0 -1px; vertical-align: -1.333px; }
+.tags { display: flex; gap: 8px; overflow: hidden; }
+.pw { padding: 3px 0; flex: none; }
+.pill { display: block; font-size: 14px; padding: 4px 10px; border-radius: 999px; box-shadow: inset 0 0 0 .3333px var(--rule); }
+.meta { display: flex; gap: 5px; font-size: 14px; color: var(--ink2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.meta > span { padding: 6px 0 5.333px; }
+.dom { display: inline-flex; align-items: center; gap: 3px; }
+.arr { --mk: url(img/g-arrow.png); width: 10px; height: 10px; margin: 0 0 0 .667px; }
+.hair { height: .3333px; background: var(--rule); }
+.edge { position: absolute; left: 0; right: 0; top: 0; height: 115.667px; pointer-events: none; opacity: 0;
+  backdrop-filter: blur(9px); -webkit-backdrop-filter: blur(9px); background: color-mix(in srgb, var(--band) 70%, transparent); }
+.edge::after { content: ""; position: absolute; left: 0; right: 0; bottom: -.333px; height: .333px; background: color-mix(in srgb, var(--ink) 11%, transparent); }
+.sb { position: absolute; right: 3.667px; width: 3px; border-radius: 1.5px; background: color-mix(in srgb, var(--sbar) 37%, transparent); opacity: 0; top: 120px; height: 290px; transition: opacity .3s; }
+
+/* chrome */
+.clock { position: absolute; left: 54px; top: 24px; width: 38px; height: 17px; color: var(--sbar); --mk: url(img/clock.png); }
+.sr { position: absolute; left: 283.333px; top: 23.333px; width: 88px; height: 18px; color: var(--sbar); --mk: url(img/status-right.png); }
+.island { position: absolute; left: 138.5px; top: 14px; width: 125px; height: 36.5px; border-radius: 18.25px; background: #000; }
+.glass { position: absolute; background: linear-gradient(var(--glass1), var(--glass2)); border-radius: 999px;
+  box-shadow: 0 0 0 .333px var(--rim), -.333px 0 0 var(--rim2), .333px 0 0 var(--rim2), 0 5px 14px var(--gshadow); }
+:root[data-dark="1"] .glass { box-shadow: inset 0 .333px 0 rgba(255,255,255,.3), inset 0 1.333px 1.5px rgba(255,255,255,.1), -.333px 0 0 var(--rim2), .333px 0 0 var(--rim2), 0 .333px 0 var(--rim2), 0 5px 14px var(--gshadow); }
+.g { position: absolute; color: var(--ink); }
+.pill-btn { position: absolute; top: 66px; height: 36px; left: 50%; transform: translateX(-50%); display: flex; align-items: center;
+  gap: 7.333px; padding: 0 14px 0 11.667px; color: var(--ink); }
+.pill-btn b { font: 400 22px Instrument; white-space: nowrap; position: relative; top: -.8px; }
+.pill-btn i { width: 15px; height: 9.333px; --mk: url(img/g-chevron.png); margin: 0 -1px; }
+
+/* comments */
+#clist { position: absolute; left: 0; right: 0; top: 132px; }
+.card { margin: 0 16px 12px; padding: 16px; background: var(--card); border-radius: 11px; font-size: 16px; display: flex; flex-direction: column; gap: 8px; }
+.card h1 { font-size: 26px; font-weight: 500; line-height: 26.333px; text-wrap: pretty; }
+.card .dl { min-height: 44px; display: flex; align-items: center; gap: 4px; }
+.card .dl .arr { width: 10.333px; height: 10.333px; }
+.card .tg { display: flex; gap: 8px; }
+.card .by { display: flex; align-items: center; min-height: 44px; color: var(--ink2); }
+.card .by .who { display: flex; align-items: center; gap: 5px; font-weight: 400; }
+.card .by .vote { margin-left: auto; font-size: 16px; display: flex; align-items: center; gap: 4px; position: relative; top: -2.5px; }
+.card .by .vote .tri { width: 16.5px; height: 15px; }
+.card .by .c-reply { width: 17px; height: 14.333px; margin: 0 14.5px 0 20.6px; --mk: url(img/c-hreply.png); }
+.av { border-radius: 50%; display: block; flex: none; }
+.cm { overflow: hidden; }
+.rule { height: .333px; background: var(--rule); margin: 0 16px; }
+.rule.strong { background: var(--rule2); }
+.crow { display: flex; align-items: flex-start; padding: 6px 16px 10px; }
+.crow.d0 { padding-top: 11px; }
+.rail { width: 12px; flex: none; align-self: stretch; position: relative; }
+.rail::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2.5px; border-radius: 2px; background: color-mix(in srgb, var(--rc) 68%, transparent); }
+:root[data-dark="1"] .rail::before { background: color-mix(in srgb, var(--rcd) 68%, transparent); }
+.cmain { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.chead { display: flex; align-items: center; min-height: 44px; font-size: 13px; color: var(--ink2); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.chead:focus-visible { outline: 2px solid #C85636; outline-offset: -2px; border-radius: 8px; }
+.author { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.who { display: flex; align-items: center; gap: 5px; font-size: 16px; font-weight: 500; height: 22px; }
+.age { display: flex; align-items: center; gap: 8px; line-height: 13.2px; }
+.replies:empty { display: none; }
+.replies { padding: 3px 8px; border-radius: 999px; background: var(--card); box-shadow: inset 0 0 0 .333px var(--rule2); }
+.acts { display: flex; align-items: center; }
+.acts .vote { display: flex; align-items: center; gap: 4px; min-height: 44px; font-variant-numeric: tabular-nums; position: relative; top: -1.4px; }
+.acts .tri.s { width: 13px; height: 12px; }
+.acts .c-reply { width: 14px; height: 11.667px; margin: 0 15px 0 22px; --mk: url(img/c-reply.png); }
+.acts .c-more { width: 12px; height: 2.667px; margin: 0 16px 0 16px; --mk: url(img/c-more.png); }
+.cbody { display: flex; flex-direction: column; gap: 9px; font-size: 17px; line-height: 20.2px; color: var(--ink); margin: -1.5px 0 -1.5px; }
+.cbody .quote { display: flex; gap: 10px; font-style: italic; }
+.cbody .quote i { width: 2px; flex: none; background: var(--rule2); }
+.cm.hidden { display: none; }
+.cm.collapsed .cbody { display: none; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+</style></head><body><div id="screen">
+<div class="view" id="feed"><div id="list"><div class="row"><div class="hs"><div class="iconf"><img class="fav" src="img/fav0.png" alt=""></div><div class="det">
+<div class="tr"><span class="title">My second-hand 5G router came with a Tailscale backdoor named after me</span><span class="spacer"></span><span class="score"><i class="m tri"></i> 99</span></div>
+<div class="tags"><span class="pw"><span class="pill">security</span></span></div>
+<div class="meta"><span class="dom">blog.euhe.eu<i class="m arr"></i></span><span>·</span><span>33 comments · 1d</span></div>
+</div></div><div class="hair"></div></div><div class="row"><div class="hs"><div class="iconf"><span class="mono">0</span></div><div class="det">
+<div class="tr"><span class="title">Minisign 2 is here</span><span class="spacer"></span><span class="score"><i class="m tri"></i> 60</span></div>
+<div class="tags"><span class="pw"><span class="pill">cryptography</span></span></div>
+<div class="meta"><span class="dom">00f.net<i class="m arr"></i></span><span>·</span><span>9 comments · 18h</span></div>
+</div></div><div class="hair"></div></div><div class="row"><div class="hs"><div class="iconf"><img class="fav" src="img/fav1.png" alt=""></div><div class="det">
+<div class="tr"><span class="title">How we sped up Forester by 10x</span><span class="spacer"></span><span class="score"><i class="m tri"></i> 16</span></div>
+<div class="tags"><span class="pw"><span class="pill">ml</span></span><span class="pw"><span class="pill">performance</span></span></div>
+<div class="meta"><span class="dom">forester-notes.org<i class="m arr"></i></span><span>·</span><span>5 comments · 6h</span></div>
+</div></div><div class="hair"></div></div><div class="row"><div class="hs"><div class="iconf"><img class="fav" src="img/fav2.png" alt=""></div><div class="det">
+<div class="tr"><span class="title">Embedded Rust from Scratch</span><span class="spacer"></span><span class="score"><i class="m tri"></i> 22</span></div>
+<div class="tags"><span class="pw"><span class="pill">hardware</span></span><span class="pw"><span class="pill">rust</span></span></div>
+<div class="meta"><span class="dom">rodrigodd.github.io<i class="m arr"></i></span><span>·</span><span>3 comments · 9h</span></div>
+</div></div><div class="hair"></div></div><div class="row"><div class="hs"><div class="iconf"><span class="mono">C</span></div><div class="det">
+<div class="tr"><span class="title">Intel Xe3 vs Apple M2 bfloat16 gap</span><span class="spacer"></span><span class="score"><i class="m tri"></i> 7</span></div>
+<div class="tags"><span class="pw"><span class="pill">ai</span></span><span class="pw"><span class="pill">hardware</span></span><span class="pw"><span class="pill">linux</span></span><span class="pw"><span class="pill">mac</span></span></div>
+<div class="meta"><span class="dom">carette.xyz<i class="m arr"></i></span><span>·</span><span>1 comment · 5h</span></div>
+</div></div><div class="hair"></div></div><div class="row"><div class="hs"><div class="iconf"><img class="fav" src="img/fav3.png" alt=""></div><div class="det">
+<div class="tr"><span class="title">Aseprite Model Maker 3D</span><span class="spacer"></span><span class="score"><i class="m tri"></i> 21</span></div>
+<div class="tags"><span class="pw"><span class="pill">art</span></span><span class="pw"><span class="pill">games</span></span></div>
+<div class="meta"><span class="dom">puszke.itch.io<i class="m arr"></i></span><span>·</span><span>1 comment · 10h</span></div>
+</div></div><div class="hair"></div></div><div class="row"><div class="hs"><div class="iconf"><span class="mono">D</span></div><div class="det">
+<div class="tr"><span class="title">Turning BIRD configuration language into NixOS modules through lexer and parser specifications</span><span class="spacer"></span><span class="score"><i class="m tri"></i> 3</span></div>
+<div class="tags"><span class="pw"><span class="pill">networking</span></span><span class="pw"><span class="pill">nix</span></span><span class="pw"><span class="pill">plt</span></span></div>
+<div class="meta"><span class="dom">discourse.nixos.org<i class="m arr"></i></span><span>·</span><span>0 comments · 2h</span></div>
+</div></div><div class="hair"></div></div><div class="row"><div class="hs"><div class="iconf"><span class="mono">D</span></div><div class="det">
+<div class="tr"><span class="title">addEventListener discards duplicates</span><span class="spacer"></span><span class="score"><i class="m tri"></i> 19</span></div>
+<div class="tags"><span class="pw"><span class="pill">javascript</span></span><span class="pw"><span class="pill">web</span></span></div>
+<div class="meta"><span class="dom">devblogs.microsoft.com<i class="m arr"></i></span><span>·</span><span>9 comments · 20h</span></div>
+</div></div><div class="hair"></div></div><div class="row"><div class="hs"><div class="iconf"><img class="fav" src="img/fav4.png" alt=""></div><div class="det">
+<div class="tr"><span class="title">For random numbers on the GPU, encrypt a counter</span><span class="spacer"></span><span class="score"><i class="m tri"></i> 4</span></div>
+<div class="tags"><span class="pw"><span class="pill">programming</span></span></div>
+<div class="meta"><span class="dom">klauria.tech<i class="m arr"></i></span><span>·</span><span>0 comments · 1h</span></div>
+</div></div><div class="hair"></div></div><div class="row"><div class="hs"><div class="iconf"><span class="mono">D</span></div><div class="det">
+<div class="tr"><span class="title">NixOS deployment tool Colmena 0.6.0 released</span><span class="spacer"></span><span class="score"><i class="m tri"></i> 16</span></div>
+<div class="tags"><span class="pw"><span class="pill">devops</span></span><span class="pw"><span class="pill">nix</span></span><span class="pw"><span class="pill">release</span></span></div>
+<div class="meta"><span class="dom">discourse.nixos.org<i class="m arr"></i></span><span>·</span><span>9 comments · 18h</span></div>
+</div></div><div class="hair"></div></div></div><div class="edge" id="edge"></div><div class="sb" id="sb"></div>
+<div class="glass" style="left:16px;top:62px;width:44px;height:44px"></div><i class="g m" style="left:24.667px;top:71.333px;width:26.333px;height:26.667px;--mk:url(img/g-tag.png)"></i>
+<div class="glass pill-btn"><b>Hottest</b><i class="m"></i></div>
+<div class="glass" style="left:342px;top:62px;width:44px;height:44px"></div><i class="g m" style="left:345.333px;top:71.667px;width:35.667px;height:29.333px;--mk:url(img/g-gear.png)"></i>
+<div class="glass" style="left:342px;top:780px;width:48px;height:48px"></div><i class="g m" style="left:356px;top:794px;width:20px;height:20px;--mk:url(img/g-search.png)"></i>
+</div>
+<div class="view" id="comments"><div id="clist">
+<div class="card"><h1>My second-hand 5G router came with a Tailscale backdoor named after me</h1>
+<div class="dl">blog.euhe.eu<i class="m arr"></i></div><div class="tg"><span class="pill">security</span></div>
+<div class="by"><div class="who"><svg class="av" width="20" height="20" viewBox="-0.6 -0.6 6.2 6.2" aria-hidden="true"><rect x="-0.6" y="-0.6" width="6.2" height="6.2" fill="hsl(222 30% 92%)"/><g fill="hsl(222 45% 48%)"><rect x="1" y="0" width="1.02" height="1.02"/><rect x="3" y="0" width="1.02" height="1.02"/><rect x="2" y="1" width="1.02" height="1.02"/><rect x="0" y="3" width="1.02" height="1.02"/><rect x="4" y="3" width="1.02" height="1.02"/><rect x="2" y="4" width="1.02" height="1.02"/></g></svg><span>by ~mtlynch</span></div><span class="vote"><i class="m tri"></i>99</span><i class="m c-reply"></i></div></div>
+<div class="cm" data-id="c1" data-depth="0"><div class="rule strong"></div>
+<div class="crow d0"><div class="cmain"><div class="chead" data-toggle="c1" role="button" tabindex="0" aria-expanded="true" aria-label="Fold or open pzel's thread"><div class="author">
+<div class="who"><svg class="av" width="22" height="22" viewBox="-0.6 -0.6 6.2 6.2" aria-hidden="true"><rect x="-0.6" y="-0.6" width="6.2" height="6.2" fill="hsl(161 30% 92%)"/><g fill="hsl(161 45% 48%)"><rect x="2" y="0" width="1.02" height="1.02"/><rect x="1" y="1" width="1.02" height="1.02"/><rect x="3" y="1" width="1.02" height="1.02"/><rect x="2" y="1" width="1.02" height="1.02"/><rect x="0" y="4" width="1.02" height="1.02"/><rect x="4" y="4" width="1.02" height="1.02"/><rect x="1" y="4" width="1.02" height="1.02"/><rect x="3" y="4" width="1.02" height="1.02"/><rect x="2" y="4" width="1.02" height="1.02"/></g></svg><span>pzel</span></div><div class="age"><span>1d</span><span class="replies"></span></div></div>
+<div class="acts"><span class="vote"><i class="m tri s"></i> 85</span><i class="m c-reply"></i><i class="m c-more"></i></div></div>
+<div class="cbody"><p>Honestly I&#x27;d report the seller to the authorities, as this straight-up &quot;unauthorized access to a computer system&quot;, i.e. cybercrime. Especially seeing as the seller tried intimidating the author after they asked about the wiretap.</p></div></div></div></div><div class="cm" data-id="c2" data-depth="1"><div class="rule"></div>
+<div class="crow"><i class="rail" style="--rc:#AD6150;--rcd:#D89783"></i><div class="cmain"><div class="chead" data-toggle="c2" role="button" tabindex="0" aria-expanded="true" aria-label="Fold or open joshka's thread"><div class="author">
+<div class="who"><svg class="av" width="22" height="22" viewBox="-0.6 -0.6 6.2 6.2" aria-hidden="true"><rect x="-0.6" y="-0.6" width="6.2" height="6.2" fill="hsl(201 30% 92%)"/><g fill="hsl(201 45% 48%)"><rect x="0" y="0" width="1.02" height="1.02"/><rect x="4" y="0" width="1.02" height="1.02"/><rect x="1" y="0" width="1.02" height="1.02"/><rect x="3" y="0" width="1.02" height="1.02"/><rect x="2" y="0" width="1.02" height="1.02"/><rect x="0" y="1" width="1.02" height="1.02"/><rect x="4" y="1" width="1.02" height="1.02"/><rect x="2" y="1" width="1.02" height="1.02"/><rect x="0" y="2" width="1.02" height="1.02"/><rect x="4" y="2" width="1.02" height="1.02"/><rect x="1" y="2" width="1.02" height="1.02"/><rect x="3" y="2" width="1.02" height="1.02"/><rect x="2" y="3" width="1.02" height="1.02"/><rect x="0" y="4" width="1.02" height="1.02"/><rect x="4" y="4" width="1.02" height="1.02"/></g></svg><span>joshka</span></div><div class="age"><span>20h</span><span class="replies"></span></div></div>
+<div class="acts"><span class="vote"><i class="m tri s"></i> 26</span><i class="m c-reply"></i><i class="m c-more"></i></div></div>
+<div class="cbody"><p>This and tailscale, they likely need to understand how their service is being used to facilitate crime like this and head it off somehow / add some sort of fraud detection for this sort of thing.</p></div></div></div></div><div class="cm" data-id="c3" data-depth="2"><div class="rule"></div>
+<div class="crow"><i class="rail" style="--rc:#AD6150;--rcd:#D89783"></i><i class="rail" style="--rc:#477A78;--rcd:#86B8B5"></i><div class="cmain"><div class="chead" data-toggle="c3" role="button" tabindex="0" aria-expanded="true" aria-label="Fold or open atk's thread"><div class="author">
+<div class="who"><svg class="av" width="22" height="22" viewBox="-0.6 -0.6 6.2 6.2" aria-hidden="true"><rect x="-0.6" y="-0.6" width="6.2" height="6.2" fill="hsl(262 30% 92%)"/><g fill="hsl(262 45% 48%)"><rect x="2" y="0" width="1.02" height="1.02"/><rect x="0" y="2" width="1.02" height="1.02"/><rect x="4" y="2" width="1.02" height="1.02"/><rect x="0" y="3" width="1.02" height="1.02"/><rect x="4" y="3" width="1.02" height="1.02"/><rect x="1" y="3" width="1.02" height="1.02"/><rect x="3" y="3" width="1.02" height="1.02"/><rect x="2" y="3" width="1.02" height="1.02"/><rect x="0" y="4" width="1.02" height="1.02"/><rect x="4" y="4" width="1.02" height="1.02"/></g></svg><span>atk</span></div><div class="age"><span>4h</span><span class="replies"></span></div></div>
+<div class="acts"><span class="vote"><i class="m tri s"></i> 1</span><i class="m c-reply"></i><i class="m c-more"></i></div></div>
+<div class="cbody"><p>Should we really hold them responsible for this? That kind of thing doesn&#x27;t end well. It&#x27;s not even like they&#x27;re apple selling tracking devices...</p></div></div></div></div><div class="cm" data-id="c4" data-depth="0"><div class="rule strong"></div>
+<div class="crow d0"><div class="cmain"><div class="chead" data-toggle="c4" role="button" tabindex="0" aria-expanded="true" aria-label="Fold or open icefox's thread"><div class="author">
+<div class="who"><svg class="av" width="22" height="22" viewBox="-0.6 -0.6 6.2 6.2" aria-hidden="true"><rect x="-0.6" y="-0.6" width="6.2" height="6.2" fill="hsl(127 30% 92%)"/><g fill="hsl(127 45% 48%)"><rect x="1" y="0" width="1.02" height="1.02"/><rect x="3" y="0" width="1.02" height="1.02"/><rect x="1" y="1" width="1.02" height="1.02"/><rect x="3" y="1" width="1.02" height="1.02"/><rect x="2" y="1" width="1.02" height="1.02"/><rect x="2" y="2" width="1.02" height="1.02"/><rect x="1" y="3" width="1.02" height="1.02"/><rect x="3" y="3" width="1.02" height="1.02"/><rect x="2" y="3" width="1.02" height="1.02"/><rect x="1" y="4" width="1.02" height="1.02"/><rect x="3" y="4" width="1.02" height="1.02"/><rect x="2" y="4" width="1.02" height="1.02"/></g></svg><span>icefox</span></div><div class="age"><span>1d</span><span class="replies"></span></div></div>
+<div class="acts"><span class="vote"><i class="m tri s"></i> 22</span><i class="m c-reply"></i><i class="m c-more"></i></div></div>
+<div class="cbody"><div class="quote"><i></i><p>So I replaced everything above the bootloader…</p></div><p>Replace the bootloader too bae, if at all possible.</p></div></div></div></div><div class="cm" data-id="c5" data-depth="1"><div class="rule"></div>
+<div class="crow"><i class="rail" style="--rc:#AD6150;--rcd:#D89783"></i><div class="cmain"><div class="chead" data-toggle="c5" role="button" tabindex="0" aria-expanded="true" aria-label="Fold or open darleaf's thread"><div class="author">
+<div class="who"><svg class="av" width="22" height="22" viewBox="-0.6 -0.6 6.2 6.2" aria-hidden="true"><rect x="-0.6" y="-0.6" width="6.2" height="6.2" fill="hsl(274 30% 92%)"/><g fill="hsl(274 45% 48%)"><rect x="1" y="0" width="1.02" height="1.02"/><rect x="3" y="0" width="1.02" height="1.02"/><rect x="0" y="1" width="1.02" height="1.02"/><rect x="4" y="1" width="1.02" height="1.02"/><rect x="0" y="2" width="1.02" height="1.02"/><rect x="4" y="2" width="1.02" height="1.02"/><rect x="1" y="2" width="1.02" height="1.02"/><rect x="3" y="2" width="1.02" height="1.02"/><rect x="2" y="2" width="1.02" height="1.02"/><rect x="1" y="3" width="1.02" height="1.02"/><rect x="3" y="3" width="1.02" height="1.02"/><rect x="2" y="3" width="1.02" height="1.02"/><rect x="0" y="4" width="1.02" height="1.02"/><rect x="4" y="4" width="1.02" height="1.02"/><rect x="1" y="4" width="1.02" height="1.02"/><rect x="3" y="4" width="1.02" height="1.02"/><rect x="2" y="4" width="1.02" height="1.02"/></g></svg><span>darleaf</span></div><div class="age"><span>15h</span><span class="replies"></span></div></div>
+<div class="acts"><span class="vote"><i class="m tri s"></i> 5</span><i class="m c-reply"></i><i class="m c-more"></i></div></div>
+<div class="cbody"><p>Personally, anything I acquire (particularly secondhand) gets wiped and reset as far as feasible as soon as I get it.</p></div></div></div></div><div class="cm" data-id="c6" data-depth="0"><div class="rule strong"></div>
+<div class="crow d0"><div class="cmain"><div class="chead" data-toggle="c6" role="button" tabindex="0" aria-expanded="true" aria-label="Fold or open aae's thread"><div class="author">
+<div class="who"><svg class="av" width="22" height="22" viewBox="-0.6 -0.6 6.2 6.2" aria-hidden="true"><rect x="-0.6" y="-0.6" width="6.2" height="6.2" fill="hsl(180 30% 92%)"/><g fill="hsl(180 45% 48%)"><rect x="0" y="0" width="1.02" height="1.02"/><rect x="4" y="0" width="1.02" height="1.02"/><rect x="1" y="1" width="1.02" height="1.02"/><rect x="3" y="1" width="1.02" height="1.02"/><rect x="1" y="2" width="1.02" height="1.02"/><rect x="3" y="2" width="1.02" height="1.02"/><rect x="1" y="3" width="1.02" height="1.02"/><rect x="3" y="3" width="1.02" height="1.02"/><rect x="0" y="4" width="1.02" height="1.02"/><rect x="4" y="4" width="1.02" height="1.02"/><rect x="2" y="4" width="1.02" height="1.02"/></g></svg><span>aae</span></div><div class="age"><span>1d</span><span class="replies"></span></div></div>
+<div class="acts"><span class="vote"><i class="m tri s"></i> 19</span><i class="m c-reply"></i><i class="m c-more"></i></div></div>
+<div class="cbody"><p>I would have imported those keys into a Honeypot box to see what happened next</p></div></div></div></div><div class="cm" data-id="c7" data-depth="0"><div class="rule strong"></div>
+<div class="crow d0"><div class="cmain"><div class="chead" data-toggle="c7" role="button" tabindex="0" aria-expanded="true" aria-label="Fold or open proctrap's thread"><div class="author">
+<div class="who"><svg class="av" width="22" height="22" viewBox="-0.6 -0.6 6.2 6.2" aria-hidden="true"><rect x="-0.6" y="-0.6" width="6.2" height="6.2" fill="hsl(101 30% 92%)"/><g fill="hsl(101 45% 48%)"><rect x="1" y="0" width="1.02" height="1.02"/><rect x="3" y="0" width="1.02" height="1.02"/><rect x="2" y="0" width="1.02" height="1.02"/><rect x="0" y="1" width="1.02" height="1.02"/><rect x="4" y="1" width="1.02" height="1.02"/><rect x="1" y="2" width="1.02" height="1.02"/><rect x="3" y="2" width="1.02" height="1.02"/><rect x="2" y="2" width="1.02" height="1.02"/><rect x="1" y="3" width="1.02" height="1.02"/><rect x="3" y="3" width="1.02" height="1.02"/><rect x="2" y="3" width="1.02" height="1.02"/><rect x="0" y="4" width="1.02" height="1.02"/><rect x="4" y="4" width="1.02" height="1.02"/><rect x="1" y="4" width="1.02" height="1.02"/><rect x="3" y="4" width="1.02" height="1.02"/><rect x="2" y="4" width="1.02" height="1.02"/></g></svg><span>proctrap</span></div><div class="age"><span>1d</span><span class="replies"></span></div></div>
+<div class="acts"><span class="vote"><i class="m tri s"></i> 15</span><i class="m c-reply"></i><i class="m c-more"></i></div></div>
+<div class="cbody"><p>Didn&#x27;t know they&#x27;re now financing routers by selling residential proxies.</p></div></div></div></div><div class="cm" data-id="c8" data-depth="1"><div class="rule"></div>
+<div class="crow"><i class="rail" style="--rc:#AD6150;--rcd:#D89783"></i><div class="cmain"><div class="chead" data-toggle="c8" role="button" tabindex="0" aria-expanded="true" aria-label="Fold or open michiel's thread"><div class="author">
+<div class="who"><svg class="av" width="22" height="22" viewBox="-0.6 -0.6 6.2 6.2" aria-hidden="true"><rect x="-0.6" y="-0.6" width="6.2" height="6.2" fill="hsl(120 30% 92%)"/><g fill="hsl(120 45% 48%)"><rect x="1" y="0" width="1.02" height="1.02"/><rect x="3" y="0" width="1.02" height="1.02"/><rect x="0" y="1" width="1.02" height="1.02"/><rect x="4" y="1" width="1.02" height="1.02"/><rect x="0" y="2" width="1.02" height="1.02"/><rect x="4" y="2" width="1.02" height="1.02"/><rect x="1" y="2" width="1.02" height="1.02"/><rect x="3" y="2" width="1.02" height="1.02"/><rect x="2" y="2" width="1.02" height="1.02"/><rect x="2" y="3" width="1.02" height="1.02"/><rect x="2" y="4" width="1.02" height="1.02"/></g></svg><span>michiel</span></div><div class="age"><span>23h</span><span class="replies"></span></div></div>
+<div class="acts"><span class="vote"><i class="m tri s"></i> 2</span><i class="m c-reply"></i><i class="m c-more"></i></div></div>
+<div class="cbody"><p>Yeah, how long until internet providers themselves want a piece of the action?</p></div></div></div></div><div class="cm" data-id="c9" data-depth="2"><div class="rule"></div>
+<div class="crow"><i class="rail" style="--rc:#AD6150;--rcd:#D89783"></i><i class="rail" style="--rc:#477A78;--rcd:#86B8B5"></i><div class="cmain"><div class="chead" data-toggle="c9" role="button" tabindex="0" aria-expanded="true" aria-label="Fold or open rtpg's thread"><div class="author">
+<div class="who"><svg class="av" width="22" height="22" viewBox="-0.6 -0.6 6.2 6.2" aria-hidden="true"><rect x="-0.6" y="-0.6" width="6.2" height="6.2" fill="hsl(315 30% 92%)"/><g fill="hsl(315 45% 48%)"><rect x="0" y="0" width="1.02" height="1.02"/><rect x="4" y="0" width="1.02" height="1.02"/><rect x="2" y="0" width="1.02" height="1.02"/><rect x="1" y="1" width="1.02" height="1.02"/><rect x="3" y="1" width="1.02" height="1.02"/><rect x="0" y="3" width="1.02" height="1.02"/><rect x="4" y="3" width="1.02" height="1.02"/><rect x="1" y="3" width="1.02" height="1.02"/><rect x="3" y="3" width="1.02" height="1.02"/><rect x="2" y="3" width="1.02" height="1.02"/><rect x="0" y="4" width="1.02" height="1.02"/><rect x="4" y="4" width="1.02" height="1.02"/><rect x="1" y="4" width="1.02" height="1.02"/><rect x="3" y="4" width="1.02" height="1.02"/></g></svg><span>rtpg</span></div><div class="age"><span>14h</span><span class="replies"></span></div></div>
+<div class="acts"><span class="vote"><i class="m tri s"></i> 3</span><i class="m c-reply"></i><i class="m c-more"></i></div></div>
+<div class="cbody"><p>I remember at least in France there was this thing where your wifi router could opt into being connectable by other people from the ISP… and in exchange you could connect to other people’s wifi routers. But you could opt out and lose the feature for yourself as well</p><p>Kind of a fun concept honestly</p></div></div></div></div></div>
+<div class="glass" style="left:16px;top:62px;width:44px;height:44px"></div><i class="g m" style="left:31px;top:74.667px;width:11px;height:19px;--mk:url(img/c-back.png)"></i>
+<div class="glass" style="left:71px;top:66px;width:186px;height:36px"></div><img src="img/fav0.png" alt="" style="position:absolute;left:83px;top:74px;width:20px;height:20px;border-radius:4.5px">
+<span class="g" style="left:109.6px;top:76.8px;font-size:14.3px;font-weight:500;white-space:nowrap">My second-hand…</span><i class="g m" style="left:232.667px;top:79px;width:10.333px;height:10.333px;--mk:url(img/c-parrow.png)"></i>
+<div class="glass" style="left:285px;top:62px;width:101px;height:44px"></div><i class="g m" style="left:300.333px;top:72.667px;width:14.667px;height:23.333px;--mk:url(img/c-bookmark.png)"></i><i class="g m" style="left:351px;top:73.333px;width:22px;height:22px;--mk:url(img/c-morec.png)"></i>
+<div class="glass" style="left:346px;top:784px;width:44px;height:44px"></div><i class="g m" style="left:361.667px;top:798.333px;width:12.667px;height:15.667px;--mk:url(img/c-down.png)"></i>
+</div>
+<i class="m clock"></i><i class="m sr"></i><div class="island"></div>
+</div>
+<script>
+const $ = s => document.querySelector(s), root = document.documentElement;
+window.setState = o => {
+  $('#list').style.transform = `translateY(${-(o.y || 0)}px)`;
+  $('#edge').style.opacity = o.bar ?? (o.y > 0 ? 1 : 0);
+  const sb = $('#sb');
+  if (o.sb) { sb.style.top = o.sb[0] + 'px'; sb.style.height = (o.sb[1] - o.sb[0]) + 'px'; sb.style.opacity = o.sb[2]; } else sb.style.opacity = 0;
+};
+window.setTheme = (name, dark) => { if (name) root.dataset.theme = name; if (dark !== undefined) root.dataset.dark = dark ? '1' : '0'; };
+window.setView = v => { root.dataset.view = v; };
+const rows = [...document.querySelectorAll('.cm')];
+window.toggleComment = id => {
+  const i = rows.findIndex(r => r.dataset.id === id), me = rows[i], d = +me.dataset.depth, on = !me.classList.contains('collapsed');
+  const kids = []; for (let j = i + 1; j < rows.length && +rows[j].dataset.depth > d; j++) kids.push(rows[j]);
+  const before = rows.map(r => r.getBoundingClientRect().top);
+  me.classList.toggle('collapsed', on); me.querySelector('.chead').setAttribute('aria-expanded', String(!on));
+  kids.forEach(k => { k.classList.toggle('hidden', on); if (!on) { k.classList.remove('collapsed'); k.querySelector('.replies').textContent = ''; k.querySelector('.chead').setAttribute('aria-expanded', 'true'); } });
+  me.querySelector('.replies').textContent = on ? (kids.length ? `▸ ${kids.length} ${kids.length === 1 ? 'reply' : 'replies'}` : '▸ collapsed') : '';
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  rows.forEach((r, k) => { if (r.classList.contains('hidden')) return; const dy = before[k] - r.getBoundingClientRect().top;
+    if (dy) r.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' }); });
+  const b = me.querySelector('.cbody'); if (!on) b.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260 });
+  kids.forEach(k => { if (!on) k.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300 }); });
+};
+document.addEventListener('keydown', ev => { const t = ev.target.closest?.('[data-toggle]'); if (t && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); t.click(); } });
+document.addEventListener('click', ev => { const t = ev.target.closest('[data-toggle]'); if (t) { toggleComment(t.dataset.toggle); parent?.postMessage?.({ loopsters: 'toggled' }, '*'); } });
+const q = new URLSearchParams(location.search);
+if (q.get('theme') || q.get('dark')) setTheme(q.get('theme'), q.get('dark') === '1');
+if (q.get('view')) setView(q.get('view'));
+if (q.get('y')) setState({ y: +q.get('y') });
+// ?play: run the hero demo inside the frame (the real iOS scroll curve, then back to the top), paused while off screen.
+// Self-contained so a page on another origin can embed it without scripting it.
+if (q.has('play') && !matchMedia('(prefers-reduced-motion: reduce)').matches) fetch('scroll.json').then(r => r.json()).then(S => {
+  const A = 44, B = 178, fps = 60, rest = 1.6, down = (B - A) / fps, hold = 1.4, back = 0.7, total = rest + down + hold + back;
+  let clock = -(+q.get('play') || 0) * 1000, last = null, running = false;
+  new IntersectionObserver(([e]) => { if (e.isIntersecting && !running) { running = true; last = null; requestAnimationFrame(tick); } else if (!e.isIntersecting) running = false; }).observe($('#screen'));
+  function tick(now) {
+    if (!running) return;
+    if (last !== null) clock += Math.min(100, now - last); last = now;
+    const t = (Math.max(0, clock) / 1000) % total;
+    if (t < rest) setState({ y: 0 });
+    else if (t < rest + down) { const f = S[Math.min(B, A + Math.floor((t - rest) * fps))]; setState({ y: f[0], bar: f[1], sb: f[2] }); }
+    else if (t < rest + down + hold) { const f = S[B]; setState({ y: f[0], bar: f[1], sb: null }); }
+    else { const u = (t - rest - down - hold) / back, k = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2, y = S[B][0] * (1 - k);
+      setState({ y, bar: Math.min(1, y / 12), sb: [120 + 52 * (1 - k), 330 + 52 * (1 - k), 1 - u * u] }); }
+    requestAnimationFrame(tick);
+  }
+});
+</script></body></html>
