@@ -2,6 +2,6 @@
   "$schema": "https://developers.cloudflare.com/workers/wrangler-config-schema.json",
   "name": "brandraft",
   "compatibility_date": "2026-10-01",
-  "assets": { "directory": "./public", "not_found_handling": "404-page" },
+  "assets": { "directory": "./dist/home", "not_found_handling": "404-page" },
   "routes": [{ "pattern": "brandraft.dev", "custom_domain": true }]
 }

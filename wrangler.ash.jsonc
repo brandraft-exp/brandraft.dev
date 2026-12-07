@@ -1,0 +1,7 @@
+{
+  "$schema": "https://developers.cloudflare.com/workers/wrangler-config-schema.json",
+  "name": "brandraft-ash",
+  "compatibility_date": "2026-10-01",
+  "assets": { "directory": "./dist/ash", "not_found_handling": "404-page" },
+  "routes": [{ "pattern": "ash.brandraft.dev", "custom_domain": true }]
+}

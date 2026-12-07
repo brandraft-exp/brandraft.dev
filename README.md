@@ -1,23 +1,23 @@
 # brandraft.dev
 
-The site at https://brandraft.dev: a home page and one page per project
-(loopsters, baker, Ash). Static files, served from Cloudflare's edge as a Worker
+The site at https://brandraft.dev: a home page, and one page per project on its
+own subdomain (loopsters, baker, Ash). Static files, served from Cloudflare's edge as a Worker
 with static assets.
 
 ## Deploy
 
-The Worker is named `brandraft`. Deploy from a terminal with a scoped API token
-(keep the token and account id in an env file with mode 600, outside the repo):
+Four Workers with static assets and no code: `brandraft` serves the home at
+brandraft.dev, and `brandraft-<project>` serves each project at
+`<project>.brandraft.dev`. `deploy.sh` builds one folder per site from
+`public/` into `dist/`, then deploys them all. It needs a scoped API token (keep
+the token and account id in an env file with mode 600, outside the repo):
 
 ```sh
-CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... npx wrangler deploy
+CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... ./deploy.sh
 ```
 
-or connect this repository once in the Cloudflare dashboard: Workers & Pages,
-Create, Import a repository, pick `Brandraft/brandraft.dev`. Cloudflare reads
-`wrangler.jsonc`, binds the custom domain `brandraft.dev`, and redeploys on every
-push to `main`. No build step: the site is the `public/` directory.
-
+`./deploy.sh --build-only` only builds. The old paths (`brandraft.dev/loopsters/`
+and so on) redirect to the subdomains; see `public/_redirects`.
 
 ## Layout
 
