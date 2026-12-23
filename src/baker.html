@@ -1,0 +1,31 @@
+<!doctype html><html lang="en" class="fixed"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>baker</title><link rel="icon" href="%%baker.png%%"><meta name="theme-color" content="#F5F5F4">%%CSS%%
+<link rel="modulepreload" href="%%baker.js%%"><link rel="preload" href="%%Inter.woff2%%" as="font" type="font/woff2" crossorigin><link rel="preload" href="%%InstrumentSerif.woff2%%" as="font" type="font/woff2" crossorigin>
+<style>
+  @font-face { font-family: InterF; src: url(%%Inter.woff2%%) format("woff2"); font-weight: 400 640; font-display: swap; }
+  @font-face { font-family: Instrument; src: url(%%InstrumentSerif.woff2%%) format("woff2"); font-display: swap; }
+  :root { --bg: #F5F5F4; }
+  canvas { cursor: grab; touch-action: none; } canvas.held { cursor: grabbing; }
+  .sum { position: fixed; z-index: 2; left: var(--pad); top: clamp(74px, 13vh, 130px); pointer-events: none; transition: opacity .5s; }
+  .sum b { font: 400 clamp(92px, 15vw, 190px)/.8 Instrument, serif; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+  .sum i { font-style: normal; color: var(--soft); margin-left: 6px; }
+  .sum p { display: flex; gap: 18px; margin-top: 22px; font-variant-numeric: tabular-nums; } .sum p span { color: var(--k); }
+  #g { position: fixed; z-index: 2; left: 0; top: 0; font-size: 21px; font-weight: 560; letter-spacing: -.01em; white-space: nowrap; pointer-events: none; font-variant-numeric: tabular-nums; transition: opacity .6s; }
+  .foods { display: flex; flex-direction: column; align-items: flex-end; }
+  .foods button { padding: 5px 0; min-height: 36px; color: var(--soft); font-size: 18px; transition: color .2s; } .foods button:hover, .foods [aria-pressed=true] { color: var(--ink); } .foods [aria-pressed=true] { font-weight: 560; }
+  nav { position: fixed; z-index: 3; right: var(--pad); top: 50%; transform: translateY(-50%); transition: opacity .8s; }
+  #cut { position: fixed; opacity: 0; pointer-events: none; left: 50%; bottom: 20px; }
+  .wait .sum, .wait #g, .wait nav { opacity: 0; }
+  @media (max-width: 700px) {
+    nav { top: auto; bottom: calc(max(20px, env(safe-area-inset-bottom)) + 74px); left: var(--pad); transform: none; }
+    .foods { flex-flow: row wrap; justify-content: flex-start; gap: 0 20px; } .foods button { min-height: 40px; font-size: 17px; }
+  }
+</style></head><body class="wait">
+<canvas id="c" aria-hidden="true"></canvas>
+<header><a class="home" href="%%HOME%%">Brandraft</a></header>
+<div class="sum" aria-live="polite"><b id="k">0</b><i>kcal</i><p><span style="--k:#C4492D" id="p"></span><span style="--k:#9a6c10" id="ca"></span><span style="--k:#3A5F46" id="f"></span></p></div>
+<div id="g"></div>
+<input id="cut" type="range" min="10" max="190" step="5" value="100" aria-label="Grams">
+<nav aria-label="Food"><div class="foods" id="foods"></div></nav>
+<footer><h1>baker</h1><div class="get"><a class="src" href="https://github.com/brandraft/baker-ios">GitHub</a><a href="https://apps.apple.com/app/id6784975733"><img src="%%app-store-black.svg%%" alt="Download on the App Store"></a></div></footer>
+<script type="module" src="%%baker.js%%"></script></body></html>

@@ -1,0 +1,17 @@
+<!doctype html><html lang="en" class="fixed"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>loopsters</title><link rel="icon" href="%%loopsters.png%%"><meta name="theme-color" content="#C7D8D6">%%CSS%%
+<link rel="modulepreload" href="%%loopsters.js%%"><link rel="preload" href="%%InstrumentSerif.woff2%%" as="font" type="font/woff2" crossorigin><link rel="preload" href="%%Newsreader.woff2%%" as="font" type="font/woff2" crossorigin><link rel="preload" href="hottest.json" as="fetch" crossorigin>
+<style>
+  @font-face { font-family: InterF; src: url(%%Inter.woff2%%) format("woff2"); font-weight: 400 640; font-display: swap; }
+  @font-face { font-family: Instrument; src: url(%%InstrumentSerif.woff2%%) format("woff2"); font-display: swap; }
+  @font-face { font-family: News; src: url(%%Newsreader.woff2%%) format("woff2"); font-weight: 400 500; font-display: swap; }
+  :root { --bg: #C7D8D6; --ink: #172426; --soft: #46595a; }
+  body::before { content: ""; position: fixed; inset: 38.2% 0 38.2% 0; border: solid rgba(255,255,255,.55); border-width: 1.5px 0; }
+  canvas { touch-action: none; cursor: grab; } canvas.held { cursor: grabbing; } canvas.link { cursor: pointer; }
+  .list { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+</style></head><body>
+<canvas id="c" aria-hidden="true"></canvas>
+<header><a class="home" href="%%HOME%%">Brandraft</a></header>
+<ol class="list" id="list"></ol>
+<footer><h1>loopsters</h1><div class="get"><a class="src" href="https://github.com/brandraft/loopsters">GitHub</a><a href="https://apps.apple.com/app/loopsters-for-lobsters/id6842836901"><img src="%%app-store-black.svg%%" alt="Download on the App Store"></a></div></footer>
+<script type="module" src="%%loopsters.js%%"></script></body></html>

@@ -1,0 +1,26 @@
+<!doctype html><html lang="en" class="fixed"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Ash</title><link rel="icon" href="%%ash.png%%"><meta name="theme-color" content="#211f1c">%%CSS%%
+<link rel="modulepreload" href="%%ash.js%%"><link rel="preload" href="%%Inter.woff2%%" as="font" type="font/woff2" crossorigin>
+<style>
+  @font-face { font-family: InterF; src: url(%%Inter.woff2%%) format("woff2"); font-weight: 400 640; font-display: swap; }
+  @font-face { font-family: PlexMono; src: url(%%IBMPlexMono.woff2%%) format("woff2"); font-display: swap; }
+  :root { --bg: #211f1c; --ink: #ebe3d3; --soft: #9c9484; --ember: #e2763a; color-scheme: dark; }
+  footer::before { content: ''; position: absolute; inset: -110px 0 -40px; z-index: -1; background: linear-gradient(transparent, var(--bg) 62%); pointer-events: none; }
+  .ask { position: fixed; z-index: 2; left: 50%; top: 27vh; width: min(640px, calc(100% - 2 * var(--pad))); transform: translateX(-50%); }
+  .ask input { width: 100%; background: none; border: 0; outline: 0; color: var(--ink); caret-color: var(--ember); font: 460 clamp(26px, 3.4vw, 40px)/1.2 InterF, sans-serif; letter-spacing: -.025em; padding: 8px 0 14px; border-radius: 0; }
+  .ask input::placeholder { color: var(--soft); opacity: 1; }
+  .ask::before { content: ''; position: absolute; left: 0; top: 12px; width: 2.5px; height: clamp(28px, 3.6vw, 42px); background: var(--ember); animation: blink 1.1s steps(1) infinite; } .ask:focus-within::before { display: none; } .ask:not(:focus-within) input::placeholder { padding-left: 8px; } @keyframes blink { 50% { opacity: 0; } }
+  .rows { list-style: none; } .rows li { display: flex; align-items: center; height: 46px; padding-left: 44px; color: var(--soft); font-size: 19px; letter-spacing: -.012em; cursor: pointer; }
+  .rows b { font-weight: 440; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .rows span { margin-left: auto; padding-left: 16px; font-size: 14px; white-space: nowrap; opacity: 0; }
+  .rows .on { color: var(--ink); } .rows .on span { opacity: 1; color: var(--soft); }
+  .rows .on b { font-weight: 560; } .rows .none { padding-left: 0; }
+  h1 { font: 640 clamp(44px, 6.4vw, 78px)/.8 InterF, sans-serif; letter-spacing: -.055em; padding-bottom: 5px; }
+  .brew { font: 400 14px PlexMono, monospace; color: var(--soft); min-height: 44px; } .brew:hover { color: var(--ink); }
+  .dl { background: var(--ink); color: var(--bg); font-weight: 580; padding: 11px 18px; border-radius: 12px; transition: background .5s; } .dl.hot { background: var(--ember); }
+  @media (max-width: 700px) { .ask { top: 100px; } .brew { position: fixed; left: var(--pad); bottom: calc(max(20px, env(safe-area-inset-bottom)) + 60px); font-size: 13px; } .rows span { display: none; } .typing footer, .typing .brew { visibility: hidden; } }
+</style></head><body>
+<canvas id="c" aria-hidden="true"></canvas>
+<header><a class="home" href="%%HOME%%">Brandraft</a></header>
+<main class="ask"><input id="q" type="text" placeholder="Search" aria-label="Search" aria-controls="rows" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"><ul class="rows" id="rows" role="listbox"></ul></main>
+<footer><h1>Ash</h1><div class="get"><button class="brew" id="brew">brew install --cask brandraft/tap/ash</button><a class="src" href="https://github.com/brandraft/ash">GitHub</a><a class="dl" id="dl" href="https://github.com/brandraft/ash/releases/latest/download/Ash.dmg">Download</a></div></footer>
+<script type="module" src="%%ash.js%%"></script></body></html>
