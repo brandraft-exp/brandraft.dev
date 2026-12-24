@@ -1,10 +1,11 @@
-// Brandraft is a raft. The projects are what it carries: baker's loaf, an ash key for a sail, and a claw hitching a ride.
+// Brandraft is a raft. The projects are what it carries: baker's loaf, an ash key for a sail, a claw hitching a ride, and Vanquished's standard.
 // It floats for real: every part of the hull is pushed up by the water it displaces, so it rides the swell,
 // sits lower where the load is, and dips where you press. The light is the sun where you are; scrolling runs the next 24 hours.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { renderer, run, matte, light, clamp, lerp, smooth, calm, Q, $ } from './kit.js';
 import { ashKey, clawGroup, macroRects, bar, MACRO } from './shapes.js';
+import { standard } from './standard.js';
 import { sky } from './sky.js';
 /* global PREFETCH: { project: [urls] }, written in by build.mjs */
 
@@ -50,20 +51,23 @@ const sailMat = matte(0x26231f, { roughness: .6 });
 { // the claw, up out of the water and holding on to the edge
   const g = new THREE.Group(), c = clawGroup(matte(0xC85636, { roughness: .5 })); c.scale.setScalar(1.32); c.position.set(0, .02, 0); g.add(c); g.position.set(1.0, .665, .5); g.rotation.set(-.12, -.42, -.2); raft.add(g); THINGS.loopsters = { g, claw: c, bg: '#C7D8D6' };
 }
+// The standard, planted behind the loaf. The wind that raises the first swell is the wind in its cloth.
+const flag = standard(), LEAN = { x: -.02, y: -.42, z: .005 }, WIND = { x: -SWELL[0][0] / .712, z: -SWELL[0][1] / .712, on: calm ? 0 : 1, gust: t => 1.15 + WIND.on * (.34 * Math.sin(.83 * t) + .26 * Math.sin(1.94 * t + 1)) };
+flag.g.position.set(-1.17, .06, -.74); flag.g.rotation.set(LEAN.x, LEAN.y, LEAN.z); raft.add(flag.g); THINGS.vanquished = { g: flag.g, bg: '#000', up: 1.5 };
 for (const [k, th] of Object.entries(THINGS)) { th.el = $('#t-' + k); th.y0 = th.g.position.y; th.hop = 0; th.vh = 0; th.g.traverse(o => { o.userData.k = k; }); }
 // A sparse outline of each thing, so its name can sit just clear of it.
-raft.updateMatrixWorld(true); for (const th of Object.values(THINGS)) { const inv = th.g.matrixWorld.clone().invert(); th.pts = []; th.g.traverse(o => { if (!o.isMesh) return; const P = o.geometry.attributes.position, m = inv.clone().multiply(o.matrixWorld), n = Math.max(1, P.count / 40 | 0); for (let i = 0; i < P.count; i += n) th.pts.push(new THREE.Vector3().fromBufferAttribute(P, i).applyMatrix4(m)); }); }
+raft.updateMatrixWorld(true); for (const th of Object.values(THINGS)) { const inv = th.g.matrixWorld.clone().invert(); th.pts = []; th.g.traverse(o => { if (!o.isMesh || o === flag.cloth) return; const P = o.geometry.attributes.position, m = inv.clone().multiply(o.matrixWorld), n = Math.max(1, P.count / 40 | 0); for (let i = 0; i < P.count; i += n) th.pts.push(new THREE.Vector3().fromBufferAttribute(P, i).applyMatrix4(m)); }); }
 
 // ---- Floating. Points under the hull, each pushed up by its own depth; loads where the things stand.
 const PTS = []; for (const x of [-1, -.33, .33, 1]) for (const z of [-1, 0, 1]) PTS.push([x * LX, z * LZ]);
-const LOAD = [[-.72, .18, .34], [.24, -.42, .16], [1.02, .62, .2]], M = 1, G = 9.8, IX = .42, IZ = .85, K = (M + .7) * G / PTS.length / .13;
+const LOAD = [[-.72, .18, .34], [.24, -.42, .16], [1.02, .62, .2], [-1.17, -.74, .08]], M = 1, ALL = LOAD.reduce((a, l) => a + l[2], M), G = 9.8, IX = .42, IZ = .85, K = ALL * G / PTS.length / .13;
 const B = { y: .05, vy: 0, rx: 0, wx: 0, rz: 0, wz: 0 }; let press = null;
 function float(h, t) {
   let F = -M * G, TX = 0, TZ = 0; const push = (x, z, f) => { F += f; TX -= z * f; TZ += x * f; };
   for (const [x, z, m] of LOAD) push(x, z, -m * G);
   for (const [x, z] of PTS) { const y = B.y - .19 - Math.sin(B.rx) * z + Math.sin(B.rz) * x, d = water(x * cs - -z * sn, z * cs - x * sn, t) - y, v = B.vy - B.wx * z + B.wz * x; if (d > 0) push(x, z, K * Math.min(d, .4) - v * .95); }
   if (press) push(press.x, press.z, -5.2);
-  B.vy += F / (M + .7) * h; B.y += B.vy * h; B.wx += TX / IX * h * .5; B.wz += TZ / IZ * h * .5; B.wx *= 1 - .8 * h; B.wz *= 1 - .8 * h; B.rx += B.wx * h; B.rz += B.wz * h;
+  B.vy += F / ALL * h; B.y += B.vy * h; B.wx += TX / IX * h * .5; B.wz += TZ / IZ * h * .5; B.wx *= 1 - .8 * h; B.wz *= 1 - .8 * h; B.rx += B.wx * h; B.rz += B.wz * h;
 }
 let yaw = .34, vyaw = 0, cs = Math.cos(yaw), sn = Math.sin(yaw);
 
@@ -91,8 +95,9 @@ const seaAt = e => { ndc.set(e.clientX / W * 2 - 1, 1 - e.clientY / H * 2); ray.
 canvas.addEventListener('pointerdown', e => { const h = hit(e); if (h?.k) warm(h.k); turn = { x: e.clientX, far: 0, k: h?.k, yaw, last: e.clientX }; canvas.classList.add('held'); if (h) press = { x: clamp(h.p.x, -LX, LX), z: clamp(h.p.z, -LZ, LZ) }; else { const p = seaAt(e); if (p) sea.uniforms.ring.value.set(p.x, p.z, sea.uniforms.t.value, 0); } });
 addEventListener('pointermove', e => { if (turn) { turn.far = Math.max(turn.far, Math.abs(e.clientX - turn.x)); const dx = e.clientX - turn.last; turn.last = e.clientX; if (turn.far > 6) { yaw += dx / W * 3.4; vyaw = dx / W * 90; } return; }
   if (e.pointerType === 'mouse') { const h = e.target === canvas ? hit(e) : null; over(h?.k || e.target.closest?.('.tag')?.id.slice(2)); canvas.classList.toggle('link', !!h?.k); } });
-// Fetch a page's files before it's opened: the one under your finger first, the rest once this page has settled.
-const warm = k => { for (const u of PREFETCH[k] || []) fetch(u, { priority: 'low' }).catch(() => {}); PREFETCH[k] = null; };
+// Fetch a page's files before it's opened: the one under your finger first, the rest once this page has settled. Vanquished is a whole game, so only its connection is opened early.
+let tcp;
+const warm = k => { if (k === 'vanquished' && !tcp) { tcp = document.createElement('link'); tcp.rel = 'preconnect'; tcp.href = THINGS[k].el.href; document.head.append(tcp); } for (const u of PREFETCH[k] || []) fetch(u, { priority: 'low' }).catch(() => {}); PREFETCH[k] = null; };
 if (!navigator.connection?.saveData) setTimeout(() => (window.requestIdleCallback || setTimeout)(() => Object.keys(PREFETCH).forEach(warm)), 1800);
 const lift = e => { if (!turn) return; const q = turn; turn = null; press = null; canvas.classList.remove('held'); if (e.type === 'pointerup' && q.far < 7 && q.k) enter(q.k); };
 addEventListener('pointerup', lift); addEventListener('pointercancel', lift);
@@ -103,7 +108,7 @@ addEventListener('pageshow', () => { leaving = null; $('#go').classList.remove('
 
 let snap = 0, jaw = .1, nextSnap = 3, acc = 0; const eye = new THREE.Vector3(), aim = new THREE.Vector3(), eul = new THREE.Euler(0, 0, 0, 'YXZ');
 for (let i = 0; i < 1500; i++) float(1 / 240, i / 240 - 6.25);
-DEV: window.dbg = { B, raft, THINGS, enter, set yaw(v) { yaw = v; } };
+DEV: window.dbg = { B, raft, THINGS, flag, enter, set yaw(v) { yaw = v; } };
 run(r, {
   resize(w, h) { W = w; H = h; cam.aspect = w / h; cam.updateProjectionMatrix(); },
   step(dt, t0) {
@@ -111,14 +116,15 @@ run(r, {
     acc = Math.min(acc + dt, .05); while (acc > 1 / 240) { float(1 / 240, t); acc -= 1 / 240; }
     raft.position.y = B.y; eul.set(B.rx, yaw, B.rz); raft.quaternion.setFromEuler(eul); sea.uniforms.raft.value.set(LX, LZ, yaw, 0);
     for (const th of Object.values(THINGS)) { th.vh -= 9 * dt; th.hop += th.vh * dt; if (th.hop < 0) { if (th.vh < -.6) B.vy -= .06; th.hop = 0; th.vh = 0; } th.g.position.y = th.y0 + (th.claw ? th.hop * .3 : th.hop); }
+    flag.step(dt, t, raft, WIND, LEAN);
     // The claw flexes now and then.
     if (t > nextSnap) { snap = 1; nextSnap = t + 4 + Math.random() * 5; } snap = Math.max(0, snap - dt * 2.1); jaw = snap > .45 ? lerp(jaw, .55, 1 - Math.exp(-dt * 12)) : lerp(jaw, .06, 1 - Math.exp(-dt * 34)); THINGS.loopsters.claw.open(jaw);
     // Look down on it a little; further back on a phone. Leaving, go in.
-    const a = W / H, back = Math.max(13.2, 10.9 / a); eye.set(0, back * .36, back * .933); aim.set(0, a < 1 ? .35 : .92, 0);
-    if (leaving) { leaving.t += dt; const u = smooth(leaving.t / .55); THINGS[leaving.k].g.getWorldPosition(v); v.y += .4; aim.lerp(v, smooth(u * 1.6)); eye.lerp(v, u * .8); }
+    const a = W / H, back = Math.max(13.2, 10.9 / a); eye.set(0, back * .36, back * .933); aim.set(0, lerp(.35, .92, smooth((a - .56) / .1)), 0);   // lower in the frame when it's squat, so the standard clears the header
+    if (leaving) { leaving.t += dt; const u = smooth(leaving.t / .55); THINGS[leaving.k].g.getWorldPosition(v); v.y += THINGS[leaving.k].up || .4; aim.lerp(v, smooth(u * 1.6)); eye.lerp(v, u * .8); }
     cam.position.copy(eye); cam.lookAt(aim); raft.updateMatrixWorld(true); cam.updateMatrixWorld();
     for (const [k, th] of Object.entries(THINGS)) { let x0 = 1e9, x1 = -1e9, y0 = 1e9; for (const p of th.pts) { v.copy(p).applyMatrix4(th.g.matrixWorld).project(cam); const x = (v.x + 1) / 2 * W, y = (1 - v.y) / 2 * H; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); }
-      const w = th.w ||= th.el.offsetWidth - 24, x = k === 'ash' ? x1 + 14 : (x0 + x1) / 2 - w / 2, y = k === 'ash' ? y0 + 30 : y0 - 38;
+      const w = th.w ||= th.el.offsetWidth - 24, low = k === 'vanquished' && a > .8 && H < 760, x = k === 'ash' ? x1 + 14 : (x0 + x1) / 2 - (low ? w + 18 : w / 2), y = k === 'ash' ? y0 + 30 : low ? y0 : y0 - 38;   // no room above the spearhead on a low screen: beside it
       th.el.style.transform = `translate(${clamp(x, 16, W - w - 16).toFixed(1)}px, ${y.toFixed(1)}px)`; th.el.style.opacity = leaving ? 0 : 1; }
     r.render(scene, cam);
   }

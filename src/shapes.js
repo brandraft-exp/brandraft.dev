@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
 // Skin a stack of ellipses: rows of { y, a, b, d } spanning x from a to b, d deep.
-function loft(rows, seg = 36) {
+export function loft(rows, seg = 36) {
   const pos = [], idx = [];
   for (const { y, a, b, d } of rows) for (let i = 0; i < seg; i++) { const t = i / seg * Math.PI * 2; pos.push((a + b) / 2 + (b - a) / 2 * Math.cos(t), y, d * Math.sin(t)); }
   for (let r = 0; r < rows.length - 1; r++) for (let i = 0; i < seg; i++) { const j = (i + 1) % seg, A = r * seg + i, B = r * seg + j, C = A + seg, D = B + seg; idx.push(A, B, C, B, D, C); }
