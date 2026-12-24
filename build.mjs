@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, readdir, rm, writeFile, cp } from 'node:fs/promises';
 const PREVIEW = process.argv.includes('--preview'), PROJECTS = ['baker', 'loopsters', 'ash'], GAMES = ['vanquished', 'princess'];
 const at = k => PREVIEW ? (k === 'home' ? 'preview' : 'preview/' + k) : 'dist/' + k;
-const site = k => k === 'home' ? 'https://brandraft.dev/' : `https://${k}.brandraft.dev/`;
+const site = k => k === 'home' ? 'https://brandraft.dev/' : `https://${k === 'princess' ? 'rtp' : k}.brandraft.dev/`;
 const link = (from, to) => !PREVIEW || GAMES.includes(to) ? site(to) : to === 'home' ? '../' : to + '/';
 const files = {}; for (const d of ['static/fonts', 'static/img', 'static']) for (const f of await readdir(d)) if (/\.(woff2|png|svg)$/.test(f)) files[f] = await readFile(`${d}/${f}`);
 const css = (await readFile('src/page.css', 'utf8')).replace(/\/\*.*?\*\//gs, '').replace(/\s*\n\s*/g, '');
